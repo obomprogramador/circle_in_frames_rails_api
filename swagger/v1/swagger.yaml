@@ -1,0 +1,1105 @@
+---
+openapi: 3.0.1
+info:
+  title: Squares and Circles API
+  version: v1
+  description: |
+    Uma API Clean Architecture para gerenciamento de quadrados e círculos com regras de negócio avançadas.
+    
+    **Características Principais:**
+    - ✅ Clean Architecture implementada completamente
+    - ✅ Validações geométricas rigorosas
+    - ✅ Regras de negócio para colisão de círculos
+    - ✅ Limite de 90% de ocupação da área do quadrado
+    - ✅ Métricas automáticas (círculos extremos, uso de área)
+    - ✅ Filtros avançados por raio geométrico
+    
+    **Base URL:** `http://localhost:3000`
+  contact:
+    name: API Support
+    email: support@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+- url: http://localhost:3000
+  description: Development server
+- url: https://api.example.com
+  description: Production server
+
+tags:
+- name: Squares
+  description: Operações com quadrados - Clean Architecture com regras de negócio
+- name: Circles
+  description: Operações com círculos - Validações geométricas e regras de colisão
+- name: System
+  description: Health checks e informações do sistema
+
+paths:
+  /clean_frames:
+    post:
+      tags:
+      - Squares
+      summary: Criar quadrado
+      description: |
+        Cria um novo quadrado com validações de regras de negócio. Opcionalmente pode incluir círculos que serão validados quanto ao:
+        - ✅ Encaixe geométrico dentro dos limites do quadrado
+        - ✅ Não colisão com círculos existentes  
+        - ✅ Limite máximo de 90% da área do quadrado ocupada
+        - ✅ Diâmetro mínimo de círculos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSquareRequest'
+            examples:
+              quadrado_simples:
+                summary: Quadrado sem círculos
+                value:
+                  frame:
+                    center_x: 100.0
+                    center_y: 100.0
+                    width: 200.0
+                    height: 200.0
+              quadrado_com_circulos:
+                summary: Quadrado com círculos validados
+                value:
+                  frame:
+                    center_x: 300.0
+                    center_y: 300.0
+                    width: 500.0
+                    height: 500.0
+                    circles:
+                    - center_x: 350.0
+                      center_y: 350.0
+                      diameter: 80.0
+                    - center_x: 250.0
+                      center_y: 250.0
+                      diameter: 60.0
+      responses:
+        '201':
+          description: Quadrado criado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Square'
+              example:
+                success: true
+                data:
+                  id: 1
+                  center_x: 100.0
+                  center_y: 100.0
+                  width: 200.0
+                  height: 200.0
+                  area: 40000.0
+                  circles_total_area: 0.0
+                  available_area: 40000.0
+                  area_usage_percentage: 0.0
+                  has_space_for_more_circles: true
+                  circles: []
+                  metrics:
+                    total_circles: 0
+                    topmost_circle: null
+                    bottommost_circle: null
+                    leftmost_circle: null
+                    rightmost_circle: null
+                    total_area: 0.0
+                    available_area: 40000.0
+                    area_usage_percentage: 0.0
+                    has_space: true
+        '422':
+          description: Erro de validação ou regra de negócio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validacao_basica:
+                  summary: Erro de validação de campo
+                  value:
+                    success: false
+                    message: "width must be greater than 0"
+                    errors:
+                    - field: "width"
+                      message: "width must be greater than 0"
+                      code: "VALIDATION_ERROR"
+                regra_negocio:
+                  summary: Círculo não cabe no quadrado
+                  value:
+                    success: false
+                    message: "Circle does not fit within square boundaries"
+                    errors:
+                    - field: "circle"
+                      message: "Circle extends beyond square boundaries"
+                      code: "BUSINESS_RULE_VIOLATION"
+
+  /clean_frames/{id}:
+    get:
+      tags:
+      - Squares
+      summary: Obter detalhes do quadrado
+      description: |
+        Retorna detalhes completos do quadrado incluindo:
+        - 📊 Métricas avançadas de área e uso
+        - 📍 Lista completa de círculos associados
+        - 🎯 Posições dos círculos extremos (mais alto, baixo, esquerda, direita)
+        - ✅ Indicador se há espaço para mais círculos
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do quadrado
+        example: 1
+      responses:
+        '200':
+          description: Detalhes do quadrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Square'
+              example:
+                success: true
+                data:
+                  id: 1
+                  center_x: 100.0
+                  center_y: 100.0
+                  width: 200.0
+                  height: 200.0
+                  area: 40000.0
+                  circles_total_area: 1570.8
+                  available_area: 38429.2
+                  area_usage_percentage: 3.93
+                  has_space_for_more_circles: true
+                  circles:
+                  - id: 1
+                    center_x: 80.0
+                    center_y: 80.0
+                    diameter: 30.0
+                    radius: 15.0
+                    area: 706.86
+                    square_id: 1
+                  - id: 2
+                    center_x: 120.0
+                    center_y: 120.0
+                    diameter: 33.0
+                    radius: 16.5
+                    area: 863.94
+                    square_id: 1
+                  metrics:
+                    total_circles: 2
+                    topmost_circle:
+                      id: 2
+                      center_x: 120.0
+                      center_y: 120.0
+                    bottommost_circle:
+                      id: 1
+                      center_x: 80.0
+                      center_y: 80.0
+                    leftmost_circle:
+                      id: 1
+                      center_x: 80.0
+                      center_y: 80.0
+                    rightmost_circle:
+                      id: 2
+                      center_x: 120.0
+                      center_y: 120.0
+                    total_area: 1570.8
+                    available_area: 38429.2
+                    area_usage_percentage: 3.93
+                    has_space: true
+        '404':
+          description: Quadrado não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Square not found"
+                errors:
+                - field: "id"
+                  message: "Square with ID 999 does not exist"
+                  code: "NOT_FOUND"
+
+    delete:
+      tags:
+      - Squares
+      summary: Remover quadrado
+      description: |
+        Remove um quadrado do sistema. **Regra de negócio importante:**
+        - ❌ Só é permitido remover quadrados que **não possuem círculos**
+        - ✅ Use `DELETE /clean_circles/{id}` para remover círculos primeiro
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do quadrado
+        example: 1
+      responses:
+        '204':
+          description: Quadrado removido com sucesso
+        '422':
+          description: Não é possível remover quadrado com círculos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Cannot delete square that contains circles"
+                errors:
+                - field: "square"
+                  message: "Square has 2 circles associated. Remove circles first."
+                  code: "BUSINESS_RULE_VIOLATION"
+        '404':
+          description: Quadrado não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /clean_circles:
+    post:
+      tags:
+      - Circles
+      summary: Criar círculo
+      description: |
+        Adiciona um novo círculo a um quadrado existente. **Validações rigorosas aplicadas:**
+        - ✅ Círculo deve caber dentro dos limites geométricos do quadrado
+        - ✅ Não pode colidir com círculos existentes
+        - ✅ Área total dos círculos não pode exceder 90% da área do quadrado
+        - ✅ Diâmetro deve ser maior que zero
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCircleRequest'
+            example:
+              circle:
+                frame_id: 1
+                center_x: 120.0
+                center_y: 120.0
+                diameter: 25.0
+      responses:
+        '201':
+          description: Círculo criado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Circle'
+              example:
+                success: true
+                data:
+                  id: 3
+                  center_x: 120.0
+                  center_y: 120.0
+                  diameter: 25.0
+                  radius: 12.5
+                  area: 490.87
+                  square_id: 1
+        '422':
+          description: Erro de validação ou regra de negócio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                colisao:
+                  summary: Colisão com círculo existente
+                  value:
+                    success: false
+                    message: "Circle collides with existing circle"
+                    errors:
+                    - field: "circle"
+                      message: "Circle at (120, 120) collides with circle ID 2"
+                      code: "COLLISION_DETECTED"
+                limite_area:
+                  summary: Excede limite de 90% da área
+                  value:
+                    success: false
+                    message: "Adding circle would exceed 90% area limit"
+                    errors:
+                    - field: "circle"
+                      message: "Total area would be 91.2%, exceeding 90% limit"
+                      code: "AREA_LIMIT_EXCEEDED"
+        '404':
+          description: Quadrado não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+      - Circles
+      summary: Listar círculos com filtros
+      description: |
+        Lista círculos aplicando filtros opcionais. **Filtros suportados:**
+        - 🎯 **Por raio geométrico:** `center_x`, `center_y`, `radius` (círculos completamente dentro do raio)
+        - 📦 **Por quadrado:** `frame_id` (todos os círculos de um quadrado específico)
+        - 🔗 **Combinados:** Ambos os filtros podem ser usados simultaneamente
+        
+        **Implementa a especificação original** com validações geométricas precisas.
+      parameters:
+      - name: center_x
+        in: query
+        required: false
+        schema:
+          type: number
+          format: float
+        description: Coordenada X do centro para filtro por raio (requer center_y e radius)
+        example: 100.0
+      - name: center_y
+        in: query
+        required: false
+        schema:
+          type: number
+          format: float
+        description: Coordenada Y do centro para filtro por raio (requer center_x e radius)
+        example: 100.0
+      - name: radius
+        in: query
+        required: false
+        schema:
+          type: number
+          format: float
+        description: Raio para filtrar círculos (requer center_x e center_y)
+        example: 50.0
+      - name: frame_id
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: ID do quadrado para filtrar círculos
+        example: 1
+      responses:
+        '200':
+          description: Lista de círculos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CircleListResponse'
+              examples:
+                filtro_raio:
+                  summary: Filtro por raio geométrico
+                  value:
+                    success: true
+                    circles:
+                    - id: 1
+                      center_x: 80.0
+                      center_y: 80.0
+                      diameter: 30.0
+                      radius: 15.0
+                      area: 706.86
+                      square_id: 1
+                    count: 1
+                    filters_applied:
+                      center_x: 100.0
+                      center_y: 100.0
+                      radius: 50.0
+                filtro_quadrado:
+                  summary: Círculos de um quadrado
+                  value:
+                    success: true
+                    circles:
+                    - id: 1
+                      center_x: 80.0
+                      center_y: 80.0
+                      diameter: 30.0
+                      radius: 15.0
+                      area: 706.86
+                      square_id: 1
+                    - id: 2
+                      center_x: 120.0
+                      center_y: 120.0
+                      diameter: 33.0
+                      radius: 16.5
+                      area: 863.94
+                      square_id: 1
+                    count: 2
+                    filters_applied:
+                      frame_id: 1
+        '422':
+          description: Parâmetros de filtro inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Invalid filter parameters"
+                errors:
+                - field: "filter"
+                  message: "Spatial filter requires center_x, center_y and radius"
+                  code: "INCOMPLETE_FILTER"
+
+  /clean_circles/{id}:
+    get:
+      tags:
+      - Circles
+      summary: Obter detalhes do círculo
+      description: Retorna detalhes completos de um círculo específico, incluindo propriedades calculadas como raio e área.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do círculo
+        example: 1
+      responses:
+        '200':
+          description: Detalhes do círculo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Circle'
+              example:
+                success: true
+                data:
+                  id: 1
+                  center_x: 80.0
+                  center_y: 80.0
+                  diameter: 30.0
+                  radius: 15.0
+                  area: 706.86
+                  square_id: 1
+        '404':
+          description: Círculo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+      - Circles
+      summary: Atualizar círculo
+      description: |
+        Atualiza a posição e/ou tamanho de um círculo existente. **Aplica as mesmas validações de criação:**
+        - ✅ Deve caber no quadrado pai
+        - ✅ Não pode colidir com outros círculos
+        - ✅ Deve respeitar o limite de 90% da área
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do círculo
+        example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCircleRequest'
+            example:
+              circle:
+                center_x: 130.0
+                center_y: 130.0
+                diameter: 35.0
+      responses:
+        '200':
+          description: Círculo atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Circle'
+        '422':
+          description: Erro de validação ou regra de negócio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Círculo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+      - Circles
+      summary: Remover círculo
+      description: |
+        Remove um círculo do sistema. Esta operação:
+        - ✅ Sempre libera espaço no quadrado pai
+        - ✅ Atualiza automaticamente as métricas do quadrado
+        - ✅ Não possui restrições (sempre permitido)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do círculo
+        example: 1
+      responses:
+        '204':
+          description: Círculo removido com sucesso
+        '404':
+          description: Círculo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /clean_frames/{frame_id}/circles:
+    post:
+      tags:
+      - Circles
+      summary: Criar círculo em quadrado específico
+      description: |
+        **Rota alternativa** para adicionar círculo diretamente a um quadrado usando rota aninhada. 
+        Comportamento idêntico ao `POST /clean_circles` com mesmo conjunto de validações.
+      parameters:
+      - name: frame_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do quadrado
+        example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                circle:
+                  type: object
+                  properties:
+                    center_x:
+                      type: number
+                      format: float
+                      example: 140.0
+                    center_y:
+                      type: number
+                      format: float
+                      example: 140.0
+                    diameter:
+                      type: number
+                      format: float
+                      example: 20.0
+                  required:
+                  - center_x
+                  - center_y
+                  - diameter
+              required:
+              - circle
+            example:
+              circle:
+                center_x: 140.0
+                center_y: 140.0
+                diameter: 20.0
+      responses:
+        '201':
+          description: Círculo criado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Circle'
+        '404':
+          description: Quadrado não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+      - Circles
+      summary: Listar círculos do quadrado
+      description: Lista todos os círculos de um quadrado específico com suas métricas calculadas.
+      parameters:
+      - name: frame_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do quadrado
+        example: 1
+      responses:
+        '200':
+          description: Lista de círculos do quadrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CircleListResponse'
+        '404':
+          description: Quadrado não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /health:
+    get:
+      tags:
+      - System
+      summary: Health Check
+      description: Verifica se a API está funcionando corretamente
+      responses:
+        '200':
+          description: Sistema funcionando
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: OK
+
+  /up:
+    get:
+      tags:
+      - System
+      summary: Rails Health Check
+      description: Health check padrão do Rails - verifica se a aplicação iniciou sem exceções
+      responses:
+        '200':
+          description: Rails funcionando
+        '500':
+          description: Erro na aplicação
+
+components:
+  schemas:
+    Square:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        center_x:
+          type: number
+          format: float
+          example: 100.0
+          description: Coordenada X do centro
+        center_y:
+          type: number
+          format: float
+          example: 100.0
+          description: Coordenada Y do centro
+        width:
+          type: number
+          format: float
+          example: 200.0
+          description: Largura do quadrado
+        height:
+          type: number
+          format: float
+          example: 200.0
+          description: Altura do quadrado
+        area:
+          type: number
+          format: float
+          example: 40000.0
+          description: Área total calculada (width × height)
+        circles_total_area:
+          type: number
+          format: float
+          example: 785.4
+          description: Área ocupada pelos círculos
+        available_area:
+          type: number
+          format: float
+          example: 39214.6
+          description: Área disponível (area - circles_total_area)
+        area_usage_percentage:
+          type: number
+          format: float
+          example: 1.96
+          description: Percentual de uso da área (circles_total_area / area × 100)
+        has_space_for_more_circles:
+          type: boolean
+          example: true
+          description: Se há espaço para mais círculos (< 85% de uso)
+        circles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Circle'
+          description: Lista de círculos associados
+        metrics:
+          $ref: '#/components/schemas/SquareMetrics'
+      required:
+      - id
+      - center_x
+      - center_y
+      - width
+      - height
+      - area
+
+    Circle:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        center_x:
+          type: number
+          format: float
+          example: 80.0
+          description: Coordenada X do centro
+        center_y:
+          type: number
+          format: float
+          example: 80.0
+          description: Coordenada Y do centro
+        diameter:
+          type: number
+          format: float
+          example: 30.0
+          description: Diâmetro do círculo
+        radius:
+          type: number
+          format: float
+          example: 15.0
+          description: Raio calculado (diameter / 2)
+        area:
+          type: number
+          format: float
+          example: 706.86
+          description: Área calculada (π × radius²)
+        square_id:
+          type: integer
+          example: 1
+          description: ID do quadrado pai
+      required:
+      - id
+      - center_x
+      - center_y
+      - diameter
+      - radius
+      - area
+
+    SquareMetrics:
+      type: object
+      description: Métricas avançadas do quadrado com estrutura clara - evita confusão de múltiplos círculos
+      properties:
+        total_unique_circles:
+          type: integer
+          example: 2
+          description: Total de círculos únicos no quadrado
+        circles_in_frame:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              center:
+                type: object
+                properties:
+                  x:
+                    type: number
+                    format: float
+                    example: 80.0
+                  y:
+                    type: number
+                    format: float  
+                    example: 80.0
+              diameter:
+                type: number
+                format: float
+                example: 30.0
+              radius:
+                type: number
+                format: float
+                example: 15.0
+              area:
+                type: number
+                format: float
+                example: 706.86
+          description: Lista completa dos círculos únicos no quadro
+        spatial_analysis:
+          type: object
+          properties:
+            extreme_positions:
+              type: object
+              properties:
+                northernmost_circle_id:
+                  type: integer
+                  example: 2
+                  description: ID do círculo mais ao norte (maior Y)
+                southernmost_circle_id:
+                  type: integer
+                  example: 1
+                  description: ID do círculo mais ao sul (menor Y)
+                westernmost_circle_id:
+                  type: integer
+                  example: 1
+                  description: ID do círculo mais a oeste (menor X)
+                easternmost_circle_id:
+                  type: integer
+                  example: 2
+                  description: ID do círculo mais a leste (maior X)
+            collision_status:
+              type: object
+              properties:
+                circles_touching:
+                  type: boolean
+                  example: false
+                  description: Se os círculos se tocam (sempre false por regra)
+                safe_spacing:
+                  type: boolean
+                  example: true
+                  description: Se o espaçamento é seguro
+        area_metrics:
+          type: object
+          properties:
+            total_area:
+              type: number
+              format: float
+              example: 1412.7
+              description: Área total dos círculos
+            available_area:
+              type: number
+              format: float
+              example: 38587.3
+              description: Área disponível
+            area_usage_percentage:
+              type: number
+              format: float
+              example: 3.53
+              description: Percentual de uso
+            has_space_for_more:
+              type: boolean
+              example: true
+              description: Se há espaço disponível para mais círculos (< 90%)
+
+    CirclePosition:
+      type: object
+      description: Posição de um círculo (usado para círculos extremos)
+      properties:
+        id:
+          type: integer
+          example: 1
+        center_x:
+          type: number
+          format: float
+          example: 80.0
+        center_y:
+          type: number
+          format: float
+          example: 80.0
+
+    CreateSquareRequest:
+      type: object
+      properties:
+        frame:
+          type: object
+          properties:
+            center_x:
+              type: number
+              format: float
+              example: 100.0
+              description: Coordenada X do centro
+            center_y:
+              type: number
+              format: float
+              example: 100.0
+              description: Coordenada Y do centro
+            width:
+              type: number
+              format: float
+              example: 200.0
+              description: Largura (deve ser > 0)
+            height:
+              type: number
+              format: float
+              example: 200.0
+              description: Altura (deve ser > 0)
+            circles:
+              type: array
+              items:
+                $ref: '#/components/schemas/CreateCircleData'
+              description: Círculos opcionais para criar junto com o quadrado
+          required:
+          - center_x
+          - center_y
+          - width
+          - height
+      required:
+      - frame
+
+    CreateCircleRequest:
+      type: object
+      properties:
+        circle:
+          type: object
+          properties:
+            frame_id:
+              type: integer
+              example: 1
+              description: ID do quadrado pai
+            center_x:
+              type: number
+              format: float
+              example: 120.0
+              description: Coordenada X do centro
+            center_y:
+              type: number
+              format: float
+              example: 120.0
+              description: Coordenada Y do centro
+            diameter:
+              type: number
+              format: float
+              example: 25.0
+              description: Diâmetro (deve ser > 0)
+          required:
+          - frame_id
+          - center_x
+          - center_y
+          - diameter
+      required:
+      - circle
+
+    CreateCircleData:
+      type: object
+      description: Dados de círculo para criação junto com quadrado
+      properties:
+        center_x:
+          type: number
+          format: float
+          example: 80.0
+        center_y:
+          type: number
+          format: float
+          example: 80.0
+        diameter:
+          type: number
+          format: float
+          example: 30.0
+      required:
+      - center_x
+      - center_y
+      - diameter
+
+    UpdateCircleRequest:
+      type: object
+      properties:
+        circle:
+          type: object
+          properties:
+            center_x:
+              type: number
+              format: float
+              example: 130.0
+              description: Nova coordenada X
+            center_y:
+              type: number
+              format: float
+              example: 130.0
+              description: Nova coordenada Y
+            diameter:
+              type: number
+              format: float
+              example: 35.0
+              description: Novo diâmetro
+
+    ErrorResponse:
+      type: object
+      description: Formato padrão para respostas de erro
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Invalid input parameters
+          description: Mensagem principal do erro
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: center_x
+                description: Campo relacionado ao erro
+              message:
+                type: string
+                example: center_x is required
+                description: Descrição específica do erro
+              code:
+                type: string
+                example: REQUIRED_FIELD
+                description: Código do erro para tratamento programático
+
+    CircleListResponse:
+      type: object
+      description: Resposta para listagem de círculos
+      properties:
+        success:
+          type: boolean
+          example: true
+        circles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Circle'
+          description: Lista de círculos encontrados
+        count:
+          type: integer
+          example: 2
+          description: Total de círculos retornados
+        filters_applied:
+          type: object
+          description: Filtros que foram aplicados na busca
+          properties:
+            center_x:
+              type: number
+              format: float
+            center_y:
+              type: number
+              format: float
+            radius:
+              type: number
+              format: float
+            frame_id:
+              type: integer
