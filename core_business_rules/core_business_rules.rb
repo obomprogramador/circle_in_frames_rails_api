@@ -30,38 +30,38 @@ module CoreBusinessRules
     def self.create_frame_management_usecase
       frame_repository = Adapter::Repository::ActiveRecordFrameRepository.new
       circle_repository = Adapter::Repository::ActiveRecordCircleRepository.new
-      
+
       Usecase::FrameManagementUsecase.new(
         frame_repository: frame_repository,
         circle_repository: circle_repository
       )
     end
-    
 
-    
+
+
     def self.create_circle_management_usecase
       frame_repository = Adapter::Repository::ActiveRecordFrameRepository.new
       circle_repository = Adapter::Repository::ActiveRecordCircleRepository.new
-      
+
       Usecase::CircleManagementUsecase.new(
         frame_repository: frame_repository,
         circle_repository: circle_repository
       )
     end
   end
-  
+
   # Facade para facilitar o uso dos use cases pelos controllers
   class BusinessFacade
     def self.frame_management
       @frame_management ||= UsecaseFactory.create_frame_management_usecase
     end
-    
 
-    
+
+
     def self.circle_management
       @circle_management ||= UsecaseFactory.create_circle_management_usecase
     end
-    
+
     def self.rest_output_adapter
       Adapter::Output::RestApiPresentationOutput
     end

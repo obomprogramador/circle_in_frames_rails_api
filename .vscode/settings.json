@@ -1,0 +1,27 @@
+{
+  // Configurações do Ruby LSP
+  "ruby.lsp.enabled": true,
+
+  // Configurações do RuboCop
+  "ruby.rubocop.executePath": "bundle exec rubocop",
+  "ruby.rubocop.onSave": true,
+
+  // Formatação automática para Ruby
+  "[ruby]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "rubocop.vscode-rubocop",
+    "editor.insertFinalNewline": true,
+    "editor.trimTrailingWhitespace": true,
+    "editor.rulers": [120]
+  },
+
+  // Configurações gerais do editor
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+  // RuboCop específico
+  "rubocop.configFilePath": ".rubocop.yml",
+  "rubocop.suppressRubocopWarnings": false
+}

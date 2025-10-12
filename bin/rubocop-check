@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# Script para executar RuboCop no projeto
+
+echo "🔍 Executando RuboCop..."
+
+# Verificar problemas sem corrigir
+echo "📋 Verificando problemas..."
+bundle exec rubocop
+
+echo ""
+echo "🔧 Para corrigir automaticamente, execute:"
+echo "  bundle exec rubocop -a"
+echo ""
+echo "🚨 Para correções mais agressivas (cuidado!):"
+echo "  bundle exec rubocop -A"
