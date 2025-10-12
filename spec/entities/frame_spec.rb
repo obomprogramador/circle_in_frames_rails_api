@@ -64,9 +64,9 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
         center_y: 100,
         diameter: 20
       )
-      
+
       frame.add_circle(circle)
-      
+
       expect(frame.circles_total_area).to be > 0
       expect(frame.available_area).to be < frame.area
       expect(frame.area_usage_percentage).to be > 0
@@ -94,7 +94,7 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
           center_y: 100,
           diameter: 50
         )
-        
+
         expect(frame.can_fit_circle?(circle)).to be true
       end
 
@@ -104,7 +104,7 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
           center_y: 50,
           diameter: 200  # Muito grande
         )
-        
+
         expect(frame.can_fit_circle?(circle)).to be false
       end
     end
@@ -116,13 +116,13 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
           center_y: 100,
           diameter: 40
         )
-        
+
         circle2 = CoreBusinessRules::Entity::Circle.new(
           center_x: 110,  # Muito próximo
           center_y: 100,
           diameter: 40
         )
-        
+
         frame.add_circle(circle1)
         expect(frame.can_fit_circle?(circle2)).to be false
       end
@@ -132,23 +132,23 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
       it 'respects 90% area limit' do
         # Frame com área pequena para testar limite
         small_frame = described_class.new(center_x: 50, center_y: 50, width: 100, height: 100)
-        
+
         # Círculo que ocupará cerca de 78% da área
         large_circle = CoreBusinessRules::Entity::Circle.new(
           center_x: 50,
           center_y: 50,
           diameter: 90
         )
-        
+
         small_frame.add_circle(large_circle)
-        
+
         # Segundo círculo que ultrapassaria 90%
         small_circle = CoreBusinessRules::Entity::Circle.new(
           center_x: 80,
           center_y: 80,
           diameter: 20
         )
-        
+
         expect(small_frame.can_fit_circle?(small_circle)).to be false
       end
     end
@@ -182,7 +182,7 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
     context 'with no circles' do
       it 'returns default metrics' do
         metrics = frame.circle_metrics
-        
+
         expect(metrics[:total_circles]).to eq(0)
         expect(metrics[:circles_list]).to be_empty
         expect(metrics[:total_area]).to eq(0.0)
@@ -196,12 +196,12 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
       it 'returns detailed metrics' do
         circle1 = CoreBusinessRules::Entity::Circle.new(id: 1, center_x: 80, center_y: 100, diameter: 30)
         circle2 = CoreBusinessRules::Entity::Circle.new(id: 2, center_x: 120, center_y: 100, diameter: 25)
-        
+
         frame.add_circle(circle1)
         frame.add_circle(circle2)
-        
+
         metrics = frame.circle_metrics
-        
+
         expect(metrics[:total_circles]).to eq(2)
         expect(metrics[:circles_list].size).to eq(2)
         expect(metrics[:spatial_analysis][:extreme_positions][:westernmost_circle_id]).to eq(1)
@@ -229,16 +229,16 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
     it 'returns false when near capacity' do
       # Criar um frame menor para testar o threshold
       small_frame = described_class.new(center_x: 50, center_y: 50, width: 100, height: 100)
-      
+
       # Adicionar círculo que ocupe cerca de 80% da área (dentro do limite de 90%)
       circle = CoreBusinessRules::Entity::Circle.new(
         center_x: 50,
         center_y: 50,
         diameter: 90  # Área = π * 45² ≈ 6361, Frame área = 10000, ~63% uso
       )
-      
+
       small_frame.add_circle(circle)
-      
+
       # Verificar se ainda tem espaço (deve ser false se > 85% threshold)
       # Como está em ~63%, deve retornar true ainda
       expect(small_frame.has_space_for_circles?).to be true
@@ -249,14 +249,14 @@ RSpec.describe CoreBusinessRules::Entity::Frame do
     it 'considers frames with same attributes equal' do
       frame1 = described_class.new(id: 1, center_x: 100, center_y: 100, width: 200, height: 150)
       frame2 = described_class.new(id: 1, center_x: 100, center_y: 100, width: 200, height: 150)
-      
+
       expect(frame1).to eq(frame2)
     end
 
     it 'considers frames with different attributes not equal' do
       frame1 = described_class.new(center_x: 100, center_y: 100, width: 200, height: 150)
       frame2 = described_class.new(center_x: 100, center_y: 100, width: 200, height: 160)
-      
+
       expect(frame1).not_to eq(frame2)
     end
   end

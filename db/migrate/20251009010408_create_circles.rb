@@ -8,9 +8,9 @@ class CreateCircles < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
-    
+
     # Índices para performance
-    add_index :circles, [:frame_id, :center_x, :center_y]
-    add_index :circles, [:center_x, :center_y]
+    add_index :circles, [ :frame_id, :center_x, :center_y ]
+    add_index :circles, [ :center_x, :center_y ]
   end
 end

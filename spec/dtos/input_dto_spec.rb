@@ -26,10 +26,10 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Input DTOs' do
           center_y: 60,
           width: 100,
           height: 80,
-          circles: ['circle1']
+          circles: [ 'circle1' ]
         )
 
-        expect(dto.circles).to eq(['circle1'])
+        expect(dto.circles).to eq([ 'circle1' ])
       end
     end
 

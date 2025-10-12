@@ -210,7 +210,7 @@ RSpec.configure do |config|
           description: 'Operações com quadrados - Clean Architecture com regras de negócio'
         },
         {
-          name: 'Circles', 
+          name: 'Circles',
           description: 'Operações com círculos - Validações geométricas e regras de colisão'
         }
       ]

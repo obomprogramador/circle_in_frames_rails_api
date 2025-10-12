@@ -1,24 +1,24 @@
 Rails.application.routes.draw do
-  mount Rswag::Ui::Engine => '/api-docs'
-  mount Rswag::Api::Engine => '/api-docs'
+  mount Rswag::Ui::Engine => "/api-docs"
+  mount Rswag::Api::Engine => "/api-docs"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
-  
-  resources :clean_frames, only: [:create, :show, :destroy] do
-    resources :clean_circles, only: [:create, :index], path: 'circles'
+
+  resources :clean_frames, only: [ :create, :show, :destroy ] do
+    resources :clean_circles, only: [ :create, :index ], path: "circles"
   end
-  resources :clean_circles, only: [:create, :show, :index, :destroy, :update]
-  
+  resources :clean_circles, only: [ :create, :show, :index, :destroy, :update ]
+
   # Documentation routes - Redirect to Swagger UI
-  get '/docs', to: redirect('/api-docs')
-  get '/documentation', to: redirect('/api-docs')
-  get '/swagger', to: redirect('/api-docs')
-  
+  get "/docs", to: redirect("/api-docs")
+  get "/documentation", to: redirect("/api-docs")
+  get "/swagger", to: redirect("/api-docs")
+
   # Root - show API info
-  root to: proc { 
+  root to: proc {
     html = <<~HTML
       <!DOCTYPE html>
       <html>
@@ -36,9 +36,9 @@ Rails.application.routes.draw do
       <body>
         <h1>🎯 Squares and Circles API</h1>
         <h2>Clean Architecture + Documentação Swagger Completa</h2>
-        
+  #{'      '}
         <p><strong>📚 <a href="/api-docs" class="swagger-link">Ver Documentação Swagger Interativa</a></strong></p>
-        
+  #{'      '}
         <div class="endpoints">
           <h3>🚀 Endpoints Principais:</h3>
           <ul>
@@ -50,17 +50,17 @@ Rails.application.routes.draw do
             <li><strong>GET /clean_circles</strong> - Lista círculos com filtros</li>
           </ul>
         </div>
-        
+  #{'      '}
         <h3>🎲 Exemplo de Teste Rápido:</h3>
         <pre><code>curl -X POST http://localhost:3000/clean_frames \\
   -H "Content-Type: application/json" \\
   -d '{"frame": {"center_x": 100, "center_y": 100, "width": 200, "height": 200}}'</code></pre>
-        
+  #{'      '}
         <p><strong>✨ Sistema 100% Clean Architecture - Pronto para Produção!</strong></p>
       </body>
       </html>
     HTML
-    
-    [200, {'Content-Type' => 'text/html; charset=utf-8'}, [html]]
+
+    [ 200, { "Content-Type" => "text/html; charset=utf-8" }, [ html ] ]
   }
 end

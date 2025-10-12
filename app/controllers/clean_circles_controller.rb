@@ -2,15 +2,15 @@
 
 class CleanCirclesController < ApplicationController
   include CleanArchitectureHelper
-  
+
   # POST /clean_circles
   def create
     input_dto = create_circle_input_dto(circle_params)
     return render_validation_error("Invalid input parameters") unless input_dto
-    
+
     result = business_facade.circle_management.create_circle(input_dto)
     resp_presentation = business_facade.rest_output_adapter.format_circle_response(result, status: :created)
-    
+
     render resp_presentation
   rescue StandardError => e
     render_internal_error("Failed to create circle: #{e.message}")
@@ -20,7 +20,7 @@ class CleanCirclesController < ApplicationController
   def show
     result = business_facade.circle_management.get_circle(params[:id])
     resp_presentation = business_facade.rest_output_adapter.format_circle_response(result)
-    
+
     render resp_presentation
   rescue StandardError => e
     render_internal_error("Failed to retrieve circle: #{e.message}")
@@ -30,10 +30,10 @@ class CleanCirclesController < ApplicationController
   def update
     input_dto = update_circle_input_dto(params[:id], circle_update_params)
     return render_validation_error("Invalid input parameters") unless input_dto
-    
+
     result = business_facade.circle_management.update_circle(input_dto)
     resp_presentation = business_facade.rest_output_adapter.format_circle_response(result)
-    
+
     render resp_presentation
   rescue StandardError => e
     render_internal_error("Failed to update circle: #{e.message}")
@@ -42,7 +42,7 @@ class CleanCirclesController < ApplicationController
   # DELETE /clean_circles/:id
   def destroy
     result = business_facade.circle_management.delete_circle(params[:id])
-    
+
     if result.success?
       head :no_content
     else
@@ -59,25 +59,25 @@ class CleanCirclesController < ApplicationController
     # Se chamado via /frames/:frame_id/circles
     if params[:clean_frame_id].present?
       result = business_facade.circle_management.list_circles_by_frame(params[:clean_frame_id])
-      
+
       # Verificar se result é um ErrorOutputDto
       if result.respond_to?(:success?) && !result.success?
         resp_presentation = business_facade.rest_output_adapter.format_circle_response(result)
       else
         resp_presentation = business_facade.rest_output_adapter.format_circle_list_response(result)
       end
-      
+
       render resp_presentation
       return
     end
-    
+
     # Se chamado via /clean_circles com filtros (implementa especificação original)
     input_dto = create_circle_filter_dto
     return render_validation_error("Invalid filter parameters") unless input_dto
-    
+
     result = business_facade.circle_management.list_circles_with_filters(input_dto)
     resp_presentation = business_facade.rest_output_adapter.format_circle_list_response(result)
-    
+
     render resp_presentation
   rescue StandardError => e
     render_internal_error("Failed to list circles: #{e.message}")
@@ -95,11 +95,11 @@ class CleanCirclesController < ApplicationController
 
   def create_circle_input_dto(params)
     # frame_id pode vir dos parâmetros do círculo ou da rota (clean_frame_id)
-    frame_id = params[:frame_id] || 
-                params[:clean_frame_id] || 
+    frame_id = params[:frame_id] ||
+                params[:clean_frame_id] ||
                 request.path_parameters[:clean_frame_id] ||
-                request.env['action_dispatch.request.path_parameters'][:clean_frame_id]
-    
+                request.env["action_dispatch.request.path_parameters"][:clean_frame_id]
+
     CoreBusinessRules::Usecase::Dto::CreateCircleInputDto.new(
       frame_id: frame_id,
       center_x: params[:center_x],
@@ -143,7 +143,7 @@ class CleanCirclesController < ApplicationController
     render json: {
       success: false,
       message: message,
-      errors: [{ field: "base", message: message }]
+      errors: [ { field: "base", message: message } ]
     }, status: :unprocessable_content
   end
 
@@ -152,7 +152,7 @@ class CleanCirclesController < ApplicationController
     render json: {
       success: false,
       message: "Internal server error",
-      errors: [{ message: "An unexpected error occurred" }]
+      errors: [ { message: "An unexpected error occurred" } ]
     }, status: :internal_server_error
   end
 end

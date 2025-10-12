@@ -18,7 +18,7 @@ if ENV['COVERAGE'] || ENV['CI']
     add_group 'Adapters', 'core_business_rules/adapter'
     add_group 'Controllers', 'app/controllers'
     add_group 'Models', 'app/models'
-    
+
     # 🚫 Excluir arquivos que não precisam de coverage
     add_filter '/spec/'
     add_filter '/config/'
@@ -26,10 +26,10 @@ if ENV['COVERAGE'] || ENV['CI']
     add_filter '/db/'
     add_filter '/bin/'
     add_filter '/tmp/'
-    
+
     # 📈 Mínimo de coverage
     minimum_coverage 80
-    
+
     # 📊 Métricas por tipo
     track_files '{app,core_business_rules}/**/*.rb'
   end

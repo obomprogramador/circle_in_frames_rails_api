@@ -8,8 +8,8 @@ class CreateFrames < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
-    
+
     # Índices para performance em consultas espaciais
-    add_index :frames, [:center_x, :center_y]
+    add_index :frames, [ :center_x, :center_y ]
   end
 end

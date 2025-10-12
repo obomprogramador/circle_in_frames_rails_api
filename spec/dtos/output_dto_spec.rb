@@ -45,7 +45,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
         center_y: 50,
         width: 100,
         height: 100,
-        circles: [circle1, circle2]
+        circles: [ circle1, circle2 ]
       )
     end
 
@@ -105,7 +105,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
       it 'includes metrics when flag is true' do
         # Mock the circle_metrics method on the frame
         allow(frame_with_circles).to receive(:circle_metrics).and_return({ total_circles: 2, avg_diameter: 25 })
-        
+
         dto = described_class.new(frame: frame_with_circles, include_metrics: true)
 
         expect(dto.metrics).to eq({ total_circles: 2, avg_diameter: 25 })
@@ -209,7 +209,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
 
     context 'initialization with arrays' do
       it 'creates error DTO with array of errors' do
-        dto = described_class.new(errors: [validation_error, business_error])
+        dto = described_class.new(errors: [ validation_error, business_error ])
 
         expect(dto.errors).to be_an(Array)
         expect(dto.errors.size).to eq(2)
@@ -221,7 +221,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
 
       it 'creates error DTO with message' do
         dto = described_class.new(
-          errors: [validation_error],
+          errors: [ validation_error ],
           message: 'Operation failed due to validation errors'
         )
 
@@ -243,7 +243,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
 
     context 'error management' do
       it 'allows adding errors dynamically' do
-        dto = described_class.new(errors: [validation_error])
+        dto = described_class.new(errors: [ validation_error ])
         dto.add_error(business_error)
 
         expect(dto.errors.size).to eq(2)
@@ -338,10 +338,10 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
         error = described_class.new(
           message: 'Cannot place overlapping circles',
           code: 'CIRCLE_OVERLAP_DETECTED',
-          context: { 
-            circle1_id: 1, 
-            circle2_id: 2, 
-            overlap_area: 15.5 
+          context: {
+            circle1_id: 1,
+            circle2_id: 2,
+            overlap_area: 15.5
           }
         )
 

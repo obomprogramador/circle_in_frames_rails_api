@@ -10,39 +10,39 @@ module CoreBusinessRules
     class CircleManagementUsecase
       # Business Rule Constants
       DEFAULT_SEARCH_RADIUS = 50.0
-      
+
       def initialize(frame_repository:, circle_repository:)
         @frame_repository = frame_repository
         @circle_repository = circle_repository
       end
-      
+
       def create_circle(input_dto)
         return create_validation_error("Invalid input") unless input_dto.is_a?(Dto::CreateCircleInputDto)
-        
+
         begin
           # Verificar se frame/quadrado existe
           frame = @frame_repository.find_by_id(input_dto.frame_id)
           return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
-          
+
           # Criar entidade círculo
           circle = Entity::Circle.new(
             center_x: input_dto.center_x,
             center_y: input_dto.center_y,
             diameter: input_dto.diameter
           )
-          
+
           # Aplicar regras de negócio
           validation_result = validate_circle_for_frame(circle, frame)
           return validation_result unless validation_result.success?
-          
+
           # Adicionar círculo ao frame
           frame.add_circle(circle)
-          
+
           # Persistir círculo
           saved_circle = @circle_repository.save(circle, frame.id)
-          
+
           Dto::CircleOutputDto.new(circle: saved_circle)
-          
+
         rescue ArgumentError => e
           create_validation_error(e.message)
         rescue Entity::InvalidOperationError => e
@@ -51,67 +51,67 @@ module CoreBusinessRules
           create_error("Failed to create circle: #{e.message}")
         end
       end
-      
+
       def get_circle(id)
         begin
           circle = @circle_repository.find_by_id(id)
           return create_error("Circle not found", "CIRCLE_NOT_FOUND") unless circle
-          
+
           Dto::CircleOutputDto.new(circle: circle)
-          
+
         rescue StandardError => e
           create_error("Failed to retrieve circle: #{e.message}")
         end
       end
-      
+
       def delete_circle(id)
         begin
           circle = @circle_repository.find_by_id(id)
           return create_error("Circle not found", "CIRCLE_NOT_FOUND") unless circle
-          
+
           @circle_repository.delete(id)
-          
+
           Dto::CircleOutputDto.new(circle: circle)
-          
+
         rescue StandardError => e
           create_error("Failed to delete circle: #{e.message}")
         end
       end
-      
+
       def list_circles_by_frame(frame_id)
         begin
           # Verificar se frame existe
           frame = @frame_repository.find_by_id(frame_id)
           return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
-          
+
           circles = @circle_repository.find_by_frame_id(frame_id)
           circle_dtos = circles.map { |circle| Dto::CircleOutputDto.new(circle: circle) }
-          
+
           {
             success: true,
             circles: circle_dtos,
             count: circle_dtos.length
           }
-          
+
         rescue StandardError => e
           create_error("Failed to list circles: #{e.message}")
         end
       end
-      
 
-      
+
+
       def update_circle(input_dto)
         return create_validation_error("Invalid input") unless input_dto.is_a?(Dto::UpdateCircleInputDto)
-        
+
         begin
           # Buscar círculo existente
           existing_circle = @circle_repository.find_by_id(input_dto.id)
           return create_error("Circle not found", "CIRCLE_NOT_FOUND") unless existing_circle
-          
+
           # Buscar frame associado
           frame = @frame_repository.find_by_id(existing_circle.frame_id)
           return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
-          
+
           # Criar círculo temporário com novos valores
           updated_circle = Entity::Circle.new(
             id: existing_circle.id,
@@ -119,27 +119,27 @@ module CoreBusinessRules
             center_y: input_dto.center_y || existing_circle.center_y,
             diameter: input_dto.diameter || existing_circle.diameter
           )
-          
+
           # Remover círculo atual temporariamente para validação
           frame.remove_circle(existing_circle.id)
-          
+
           # Validar nova posição
           validation_result = validate_circle_for_frame(updated_circle, frame)
-          
+
           if validation_result.success?
             # Atualizar círculo na persistência
             saved_circle = @circle_repository.update(input_dto.id, updated_circle)
-            
+
             # Recriar frame com círculo atualizado
             frame.add_circle(updated_circle)
-            
+
             Dto::CircleOutputDto.new(circle: saved_circle)
           else
             # Recolocar círculo original se validação falhar
             frame.add_circle(existing_circle)
             validation_result
           end
-          
+
         rescue ArgumentError => e
           create_validation_error(e.message)
         rescue Entity::InvalidOperationError => e
@@ -148,38 +148,38 @@ module CoreBusinessRules
           create_error("Failed to update circle: #{e.message}")
         end
       end
-      
+
       def list_circles_with_filters(input_dto)
         return create_validation_error("Invalid input") unless input_dto.is_a?(Dto::CircleFilterInputDto)
-        
+
         begin
           # Buscar todos os círculos ou filtrar por frame
           if input_dto.has_frame_filter?
             # Verificar se frame existe
             frame = @frame_repository.find_by_id(input_dto.frame_id)
             return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
-            
+
             circles = @circle_repository.find_by_frame_id(input_dto.frame_id)
           else
             circles = @circle_repository.find_all
           end
-          
+
           # Aplicar filtro espacial se especificado
           if input_dto.has_spatial_filter?
             circles = circles.select do |circle|
               distance = Math.sqrt(
-                (circle.center_x - input_dto.center_x)**2 + 
+                (circle.center_x - input_dto.center_x)**2 +
                 (circle.center_y - input_dto.center_y)**2
               )
-              
+
               circle_radius = circle.diameter / 2.0
               # Círculo completamente dentro do raio: distância do centro + raio do círculo <= raio da área
               distance + circle_radius <= input_dto.radius
             end
           end
-          
+
           circle_dtos = circles.map { |circle| Dto::CircleOutputDto.new(circle: circle) }
-          
+
           {
             success: true,
             circles: circle_dtos,
@@ -189,14 +189,14 @@ module CoreBusinessRules
               frame: input_dto.has_frame_filter?
             }
           }
-          
+
         rescue StandardError => e
           create_error("Failed to list circles with filters: #{e.message}")
         end
       end
-      
+
       private
-      
+
       def validate_circle_for_frame(circle, frame)
         # Verificar se círculo cabe geometricamente no frame
         unless circle.fits_within_frame?(frame)
@@ -205,7 +205,7 @@ module CoreBusinessRules
             "CIRCLE_OUTSIDE_FRAME"
           )
         end
-        
+
         # Verificar colisões com círculos existentes
         frame.circles.each do |existing_circle|
           if circle.collides_with?(existing_circle)
@@ -215,11 +215,11 @@ module CoreBusinessRules
             )
           end
         end
-        
+
         # Verificar capacidade de área do frame
         total_area_after = frame.circles_total_area + circle.area
         max_allowed_area = frame.area * 0.90
-        
+
         if total_area_after > max_allowed_area
           usage_percentage = ((total_area_after / frame.area) * 100).round(2)
           return create_business_rule_error(
@@ -228,32 +228,32 @@ module CoreBusinessRules
             { usage_percentage: usage_percentage, max_allowed: 90.0 }
           )
         end
-        
+
         # Se chegou até aqui, circle é válido
         success_result
       end
-      
 
-      
+
+
       def create_validation_error(message, field = "base")
         error = Dto::ValidationError.new(field: field, message: message)
-        Dto::ErrorOutputDto.new(errors: [error])
+        Dto::ErrorOutputDto.new(errors: [ error ])
       end
-      
+
       def create_business_rule_error(message, code = nil, context = {})
         error = Dto::BusinessRuleError.new(message: message, code: code, context: context)
-        Dto::ErrorOutputDto.new(errors: [error], message: message)
+        Dto::ErrorOutputDto.new(errors: [ error ], message: message)
       end
-      
+
       def create_error(message, code = nil)
         if code
           error = Dto::BusinessRuleError.new(message: message, code: code)
-          Dto::ErrorOutputDto.new(errors: [error], message: message)
+          Dto::ErrorOutputDto.new(errors: [ error ], message: message)
         else
           Dto::ErrorOutputDto.new(message: message)
         end
       end
-      
+
       def success_result
         Class.new do
           def success?

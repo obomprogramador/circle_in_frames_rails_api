@@ -29,8 +29,8 @@ module SquaresAndCircleApi
     config.autoload_lib(ignore: %w[assets tasks])
 
     # Adicionar o diretório core_business_rules ao autoload
-    config.autoload_paths += [Rails.root.join("core_business_rules").to_s]
-    config.eager_load_paths += [Rails.root.join("core_business_rules").to_s]
+    config.autoload_paths += [ Rails.root.join("core_business_rules").to_s ]
+    config.eager_load_paths += [ Rails.root.join("core_business_rules").to_s ]
 
     # Configuration for the application, engines, and railties goes here.
     #

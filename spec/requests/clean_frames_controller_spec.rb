@@ -9,7 +9,7 @@ RSpec.describe CleanFramesController, type: :request do
       Circle.delete_all
       Frame.delete_all
     end
-    
+
     context "with valid parameters" do
       let(:valid_params) do
         {
@@ -53,7 +53,7 @@ RSpec.describe CleanFramesController, type: :request do
         expect(response).to have_http_status(:created)
         json_response = JSON.parse(response.body)
         expect(json_response['data']['circles'].size).to eq(2)
-        
+
         # Verify circles are properly associated
         created_frame = Frame.last
         expect(created_frame.circles.count).to eq(2)
@@ -64,7 +64,7 @@ RSpec.describe CleanFramesController, type: :request do
 
         expect(response).to have_http_status(:created)
         json_response = JSON.parse(response.body)
-        
+
         expect(json_response).to have_key('success')
         expect(json_response).to have_key('data')
         expect(json_response['data']).to have_key('id')
@@ -185,9 +185,9 @@ RSpec.describe CleanFramesController, type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       expect(json_response['success']).to be true
-      
+
       data = json_response['data']
       expect(data['id']).to eq(frame.id)
       expect(data['center_x']).to eq(100.0)
@@ -206,11 +206,11 @@ RSpec.describe CleanFramesController, type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       circles = json_response['data']['circles']
       expect(circles).to be_an(Array)
       expect(circles.size).to eq(2)
-      
+
       circles.each do |circle|
         expect(circle).to have_key('id')
         expect(circle).to have_key('center_x')
@@ -225,15 +225,15 @@ RSpec.describe CleanFramesController, type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       data = json_response['data']
-      
+
       # Verify area calculation
       expect(data['area']).to eq(200.0 * 200.0)
-      
+
       # Verify circles count
       expect(data['circles_count']).to eq(2)
-      
+
       # Verify area usage is calculated (should be less than 90%)
       expect(data['area_usage_percentage']).to be > 0
       expect(data['area_usage_percentage']).to be < 90
@@ -288,7 +288,7 @@ RSpec.describe CleanFramesController, type: :request do
       it "preserves frame and circle in database" do
         frame_id = frame.id
         circle_id = circle.id
-        
+
         delete "/clean_frames/#{frame_id}"
 
         expect(Frame.find_by(id: frame_id)).to be_present

@@ -7,7 +7,7 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
     context 'with valid parameters' do
       it 'creates a circle successfully' do
         circle = described_class.new(center_x: 10, center_y: 20, diameter: 30)
-        
+
         expect(circle.center_x).to eq(10.0)
         expect(circle.center_y).to eq(20.0)
         expect(circle.diameter).to eq(30.0)
@@ -16,7 +16,7 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
 
       it 'converts string numbers to float' do
         circle = described_class.new(center_x: "10.5", center_y: "20.3", diameter: "30.7")
-        
+
         expect(circle.center_x).to eq(10.5)
         expect(circle.center_y).to eq(20.3)
         expect(circle.diameter).to eq(30.7)
@@ -24,7 +24,7 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
 
       it 'accepts optional id and frame_id' do
         circle = described_class.new(id: 123, center_x: 10, center_y: 20, diameter: 30, frame_id: 456)
-        
+
         expect(circle.id).to eq(123)
         expect(circle.frame_id).to eq(456)
       end
@@ -87,7 +87,7 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
 
   describe 'Distance and Collision Detection' do
     let(:circle1) { described_class.new(center_x: 0, center_y: 0, diameter: 20) }
-    
+
     describe '#distance_to' do
       it 'calculates distance between circle centers correctly' do
         circle2 = described_class.new(center_x: 3, center_y: 4, diameter: 10)
@@ -167,7 +167,7 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
 
   describe 'Frame Fitting Logic' do
     let(:circle) { described_class.new(center_x: 50, center_y: 50, diameter: 20) }
-    
+
     # Mock frame object for testing
     let(:frame) do
       double('frame',
@@ -249,7 +249,7 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
     describe '#to_h' do
       it 'serializes circle to hash with calculated values' do
         hash = circle1.to_h
-        
+
         expect(hash[:id]).to eq(1)
         expect(hash[:center_x]).to eq(10.0)
         expect(hash[:center_y]).to eq(20.0)

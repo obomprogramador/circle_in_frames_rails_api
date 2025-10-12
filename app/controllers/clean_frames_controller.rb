@@ -2,15 +2,15 @@
 
 class CleanFramesController < ApplicationController
   include CleanArchitectureHelper
-  
+
   # POST /clean_frames
   def create
     input_dto = create_frame_input_dto(frame_params)
     return render_validation_error("Invalid input parameters") unless input_dto
-    
+
     result = business_facade.frame_management.create_frame(input_dto)
     resp_presentation = business_facade.rest_output_adapter.format_frame_response(result, status: :created)
-    
+
     render resp_presentation
   rescue StandardError => e
     render_internal_error("Failed to create frame: #{e.message}")
@@ -19,10 +19,10 @@ class CleanFramesController < ApplicationController
   # GET /clean_frames/:id
   def show
     input_dto = CoreBusinessRules::Usecase::Dto::GetFrameInputDto.new(id: params[:id])
-    
+
     result = business_facade.frame_management.get_frame(input_dto)
     resp_presentation = business_facade.rest_output_adapter.format_frame_response(result)
-    
+
     render resp_presentation
   rescue StandardError => e
     render_internal_error("Failed to retrieve frame: #{e.message}")
@@ -31,9 +31,9 @@ class CleanFramesController < ApplicationController
   # DELETE /clean_frames/:id
   def destroy
     input_dto = CoreBusinessRules::Usecase::Dto::DeleteFrameInputDto.new(id: params[:id])
-    
+
     result = business_facade.frame_management.delete_frame(input_dto)
-    
+
     if result.success?
       head :no_content
     else
@@ -47,12 +47,12 @@ class CleanFramesController < ApplicationController
   private
 
   def frame_params
-    params.require(:frame).permit(:center_x, :center_y, :width, :height, circles: [:center_x, :center_y, :diameter])
+    params.require(:frame).permit(:center_x, :center_y, :width, :height, circles: [ :center_x, :center_y, :diameter ])
   end
 
   def create_frame_input_dto(params)
     circles_data = params[:circles] || []
-    
+
     CoreBusinessRules::Usecase::Dto::CreateFrameInputDto.new(
       center_x: params[:center_x],
       center_y: params[:center_y],
@@ -73,7 +73,7 @@ class CleanFramesController < ApplicationController
     render json: {
       success: false,
       message: message,
-      errors: [{ field: "base", message: message }]
+      errors: [ { field: "base", message: message } ]
     }, status: :unprocessable_content
   end
 
@@ -82,7 +82,7 @@ class CleanFramesController < ApplicationController
     render json: {
       success: false,
       message: "Internal server error",
-      errors: [{ message: "An unexpected error occurred" }]
+      errors: [ { message: "An unexpected error occurred" } ]
     }, status: :internal_server_error
   end
 end

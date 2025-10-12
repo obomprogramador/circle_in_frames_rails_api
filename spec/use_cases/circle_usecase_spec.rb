@@ -93,7 +93,7 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
     context 'with invalid data' do
       it 'returns validation error for invalid DTO type' do
         result = usecase.create_circle("invalid")
-        
+
         expect(result).to be_a(CoreBusinessRules::Usecase::Dto::ErrorOutputDto)
         expect(result.success?).to be false
         expect(result.errors).not_to be_empty
@@ -338,7 +338,7 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
     context 'with invalid input' do
       it 'returns validation error for invalid DTO type' do
         result = usecase.update_circle("invalid")
-        
+
         expect(result).to be_a(CoreBusinessRules::Usecase::Dto::ErrorOutputDto)
         expect(result.success?).to be false
         expect(result.errors).not_to be_empty
@@ -413,7 +413,7 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
     context 'with invalid input' do
       it 'returns validation error for invalid DTO type' do
         result = usecase.list_circles_with_filters("invalid")
-        
+
         expect(result).to be_a(CoreBusinessRules::Usecase::Dto::ErrorOutputDto)
         expect(result.success?).to be false
         expect(result.errors).not_to be_empty

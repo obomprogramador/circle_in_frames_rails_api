@@ -94,7 +94,7 @@ RSpec.describe CoreBusinessRules::Usecase::FrameManagementUsecase do
           height: 100
         )
 
-        allow(frame_repository).to receive(:find_overlapping_frames).and_return([overlapping_frame])
+        allow(frame_repository).to receive(:find_overlapping_frames).and_return([ overlapping_frame ])
 
         result = usecase.create_frame(valid_input)
 
@@ -237,7 +237,7 @@ RSpec.describe CoreBusinessRules::Usecase::FrameManagementUsecase do
         height: 100
       )
 
-      allow(frame_repository).to receive(:find_overlapping_frames).and_return([existing_frame])
+      allow(frame_repository).to receive(:find_overlapping_frames).and_return([ existing_frame ])
 
       result = usecase.create_frame(new_frame_input)
 

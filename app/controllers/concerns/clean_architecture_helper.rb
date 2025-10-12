@@ -13,7 +13,7 @@ module CleanArchitectureHelper
     render json: {
       success: false,
       message: message,
-      errors: [{ field: field, message: message }]
+      errors: [ { field: field, message: message } ]
     }, status: :unprocessable_content
   end
 
@@ -22,7 +22,7 @@ module CleanArchitectureHelper
     render json: {
       success: false,
       message: "Internal server error",
-      errors: [{ message: "An unexpected error occurred" }]
+      errors: [ { message: "An unexpected error occurred" } ]
     }, status: :internal_server_error
   end
 
@@ -30,7 +30,7 @@ module CleanArchitectureHelper
     render json: {
       success: false,
       message: "#{resource_name} not found",
-      errors: [{ message: "The requested #{resource_name.downcase} was not found" }]
+      errors: [ { message: "The requested #{resource_name.downcase} was not found" } ]
     }, status: :not_found
   end
 end

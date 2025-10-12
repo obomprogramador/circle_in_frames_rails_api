@@ -6,7 +6,7 @@ require 'rspec'
 # Versão standalone sem dependências do SonarQube
 if ENV['COVERAGE']
   require 'simplecov'
-  
+
   SimpleCov.start 'rails' do
     # 🎯 Incluir nossa Clean Architecture
     add_group 'Entities', 'core_business_rules/entity'
@@ -14,7 +14,7 @@ if ENV['COVERAGE']
     add_group 'Adapters', 'core_business_rules/adapter'
     add_group 'Controllers', 'app/controllers'
     add_group 'Models', 'app/models'
-    
+
     # 🚫 Excluir arquivos que não precisam de coverage
     add_filter '/spec/'
     add_filter '/config/'
@@ -22,10 +22,10 @@ if ENV['COVERAGE']
     add_filter '/db/'
     add_filter '/bin/'
     add_filter '/tmp/'
-    
+
     # 📈 Mínimo de coverage
     minimum_coverage 70
-    
+
     # 📊 Métricas por tipo
     track_files '{app,core_business_rules}/**/*.rb'
   end
@@ -53,7 +53,7 @@ RSpec.configure do |config|
   config.filter_run_when_matching :focus
   config.example_status_persistence_file_path = "spec/examples.txt"
   config.disable_monkey_patching!
-  
+
   if config.files_to_run.one?
     config.default_formatter = "doc"
   end

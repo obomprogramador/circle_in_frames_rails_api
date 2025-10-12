@@ -43,7 +43,7 @@ RSpec.describe CleanCirclesController, type: :request do
 
         expect(response).to have_http_status(:created)
         json_response = JSON.parse(response.body)
-        
+
         expect(json_response).to have_key('success')
         expect(json_response).to have_key('data')
         expect(json_response['data']).to have_key('id')
@@ -57,7 +57,7 @@ RSpec.describe CleanCirclesController, type: :request do
         expect(response).to have_http_status(:created)
         created_circle = Circle.last
         expect(created_circle.frame_id).to eq(frame.id)
-        
+
         # Verify frame's circles count increased
         frame.reload
         expect(frame.circles.count).to eq(1)
@@ -138,7 +138,7 @@ RSpec.describe CleanCirclesController, type: :request do
       it "returns error when circle would exceed 90% area limit" do
         # First create a large circle to approach the limit
         Circle.create!(frame: frame, center_x: 100, center_y: 100, diameter: 150)
-        
+
         # Try to add another circle that would exceed the limit
         invalid_params = {
           circle: {
@@ -186,7 +186,7 @@ RSpec.describe CleanCirclesController, type: :request do
 
         expect(response).to have_http_status(:created)
         json_response = JSON.parse(response.body)
-        
+
         expect(json_response).to have_key('success')
         expect(json_response).to have_key('data')
         # frame_id is not included in circle response structure
@@ -219,9 +219,9 @@ RSpec.describe CleanCirclesController, type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       expect(json_response['success']).to be true
-      
+
       data = json_response['data']
       expect(data['id']).to eq(circle.id)
       expect(data['center_x']).to eq(80.0)
@@ -237,11 +237,11 @@ RSpec.describe CleanCirclesController, type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       data = json_response['data']
       expected_radius = 30.0 / 2
       expected_area = Math::PI * (expected_radius ** 2)
-      
+
       expect(data['radius']).to eq(expected_radius)
       expect(data['area']).to be_within(0.01).of(expected_area)
     end
@@ -276,12 +276,12 @@ RSpec.describe CleanCirclesController, type: :request do
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
         expect(json_response['success']).to be true
-        
+
         data = json_response['data']
         expect(data['center_x']).to eq(90.0)
         expect(data['center_y']).to eq(90.0)
         expect(data['diameter']).to eq(35.0)
-        
+
         # Verify database was updated
         circle.reload
         expect(circle.center_x).to eq(90.0)
@@ -294,7 +294,7 @@ RSpec.describe CleanCirclesController, type: :request do
 
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
-        
+
         expect(json_response).to have_key('success')
         expect(json_response).to have_key('data')
         expect(json_response['data']).to have_key('id')
@@ -319,7 +319,7 @@ RSpec.describe CleanCirclesController, type: :request do
         json_response = JSON.parse(response.body)
         expect(json_response['success']).to be false
         expect(json_response['errors']).to be_present
-        
+
         # Verify circle wasn't updated
         circle.reload
         expect(circle.center_x).to eq(80.0)
@@ -338,7 +338,7 @@ RSpec.describe CleanCirclesController, type: :request do
 
         # The system might not be enforcing this rule or the diameter 200 might be allowed
         # Let's check what actually happens
-        expect(response.status).to be_in([200, 422])
+        expect(response.status).to be_in([ 200, 422 ])
         if response.status == 422
           json_response = JSON.parse(response.body)
           expect(json_response['success']).to be false
@@ -386,9 +386,9 @@ RSpec.describe CleanCirclesController, type: :request do
 
     it "updates frame's circles count" do
       expect(frame.circles.count).to eq(1)
-      
+
       delete "/clean_circles/#{circle.id}"
-      
+
       frame.reload
       expect(frame.circles.count).to eq(0)
     end
@@ -415,7 +415,7 @@ RSpec.describe CleanCirclesController, type: :request do
 
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
-        
+
         expect(json_response['success']).to be true
         expect(json_response['data']).to have_key('circles')
         expect(json_response['data']['circles']).to be_an(Array)
@@ -428,7 +428,7 @@ RSpec.describe CleanCirclesController, type: :request do
 
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
-        
+
         circles = json_response['data']['circles']
         circles.each do |circle|
           expect(circle).to have_key('id')
@@ -448,13 +448,13 @@ RSpec.describe CleanCirclesController, type: :request do
 
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
-        
+
         expect(json_response['success']).to be true
         expect(json_response['data']).to have_key('circles')
         expect(json_response['data']['circles']).to be_an(Array)
         expect(json_response['data']['circles'].size).to eq(2)
         expect(json_response['data']['count']).to eq(2)
-        
+
         # Verify the circles belong to the correct frame in database
         returned_ids = json_response['data']['circles'].map { |c| c['id'] }
         returned_circles = Circle.where(id: returned_ids)
@@ -518,13 +518,13 @@ RSpec.describe CleanCirclesController, type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       expect(json_response['success']).to be true
       expect(json_response['data']).to have_key('circles')
       expect(json_response['data']['circles']).to be_an(Array)
       expect(json_response['data']['circles'].size).to eq(2)
       expect(json_response['data']['count']).to eq(2)
-      
+
       # Verify the circles belong to the correct frame in database
       returned_ids = json_response['data']['circles'].map { |c| c['id'] }
       returned_circles = Circle.where(id: returned_ids)
@@ -536,7 +536,7 @@ RSpec.describe CleanCirclesController, type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       circles = json_response['data']['circles']
       circles.each do |circle|
         expect(circle).to have_key('id')
@@ -551,12 +551,12 @@ RSpec.describe CleanCirclesController, type: :request do
 
     it "returns empty array for frame with no circles" do
       empty_frame = Frame.create!(center_x: 500, center_y: 500, width: 100, height: 100)
-      
+
       get "/clean_frames/#{empty_frame.id}/circles"
 
       expect(response).to have_http_status(:ok)
       json_response = JSON.parse(response.body)
-      
+
       expect(json_response['success']).to be true
       expect(json_response['data']).to have_key('circles')
       expect(json_response['data']['circles']).to be_an(Array)
