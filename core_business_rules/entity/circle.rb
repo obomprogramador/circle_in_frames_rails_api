@@ -3,21 +3,16 @@
 module CoreBusinessRules
   module Entity
     class Circle
-      attr_reader :id, :center_x, :center_y, :diameter, :square_id
+      attr_reader :id, :center_x, :center_y, :diameter, :frame_id
       
-      def initialize(id: nil, center_x:, center_y:, diameter:, square_id: nil)
+      def initialize(id: nil, center_x:, center_y:, diameter:, frame_id: nil)
         @id = id
         @center_x = center_x.to_f
         @center_y = center_y.to_f
         @diameter = diameter.to_f
-        @square_id = square_id
+        @frame_id = frame_id
         
         validate_attributes
-      end
-      
-      # Alias para compatibilidade com ActiveRecord
-      def frame_id
-        @square_id
       end
       
       def radius
@@ -60,14 +55,26 @@ module CoreBusinessRules
         (distance - min_distance).abs < 0.001 # Tolerância para ponto flutuante
       end
       
-      def fits_within_square?(square)
-        return false unless square.respond_to?(:left_edge)
+      def fits_within_frame?(frame)
+        return false unless frame.respond_to?(:left_edge)
         
-        @center_x - radius >= square.left_edge &&
-          @center_x + radius <= square.right_edge &&
-          @center_y - radius >= square.bottom_edge &&
-          @center_y + radius <= square.top_edge
+        @center_x - radius >= frame.left_edge &&
+          @center_x + radius <= frame.right_edge &&
+          @center_y - radius >= frame.bottom_edge &&
+          @center_y + radius <= frame.top_edge
       end
+      
+      # Manter compatibilidade
+      def fits_within_frame?(frame)
+        return false unless frame.respond_to?(:left_edge)
+        
+        @center_x - radius >= frame.left_edge &&
+          @center_x + radius <= frame.right_edge &&
+          @center_y - radius >= frame.bottom_edge &&
+          @center_y + radius <= frame.top_edge
+      end
+      
+
       
       def ==(other)
         return false unless other.is_a?(Circle)

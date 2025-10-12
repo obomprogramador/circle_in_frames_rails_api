@@ -2,18 +2,18 @@
 
 require 'spec_helper'
 require_relative '../../core_business_rules/usecase/dto/output_dto'
-require_relative '../../core_business_rules/entity/square'
+require_relative '../../core_business_rules/entity/frame'
 require_relative '../../core_business_rules/entity/circle'
 
 RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
-  describe CoreBusinessRules::Usecase::Dto::SquareOutputDto do
+  describe CoreBusinessRules::Usecase::Dto::FrameOutputDto do
     let(:circle1) do
       CoreBusinessRules::Entity::Circle.new(
         id: 1,
         center_x: 25,
         center_y: 25,
         diameter: 20,
-        square_id: 1
+        frame_id: 1
       )
     end
 
@@ -23,12 +23,12 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
         center_x: 75,
         center_y: 75,
         diameter: 30,
-        square_id: 1
+        frame_id: 1
       )
     end
 
-    let(:square_without_circles) do
-      CoreBusinessRules::Entity::Square.new(
+    let(:frame_without_circles) do
+      CoreBusinessRules::Entity::Frame.new(
         id: 1,
         center_x: 50,
         center_y: 50,
@@ -38,8 +38,8 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
       )
     end
 
-    let(:square_with_circles) do
-      CoreBusinessRules::Entity::Square.new(
+    let(:frame_with_circles) do
+      CoreBusinessRules::Entity::Frame.new(
         id: 1,
         center_x: 50,
         center_y: 50,
@@ -50,8 +50,8 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
     end
 
     context 'basic initialization' do
-      it 'creates DTO from square without circles' do
-        dto = described_class.new(square: square_without_circles)
+      it 'creates DTO from frame without circles' do
+        dto = described_class.new(frame: frame_without_circles)
 
         expect(dto.id).to eq(1)
         expect(dto.center_x).to eq(50)
@@ -68,8 +68,8 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
         expect(dto.success?).to be true
       end
 
-      it 'creates DTO from square with circles' do
-        dto = described_class.new(square: square_with_circles)
+      it 'creates DTO from frame with circles' do
+        dto = described_class.new(frame: frame_with_circles)
 
         expected_circle1_area = Math::PI * (10**2) # radius = 10
         expected_circle2_area = Math::PI * (15**2) # radius = 15
@@ -85,7 +85,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
 
     context 'with include_circles flag' do
       it 'includes circles data when flag is true' do
-        dto = described_class.new(square: square_with_circles, include_circles: true)
+        dto = described_class.new(frame: frame_with_circles, include_circles: true)
 
         expect(dto.circles).to be_an(Array)
         expect(dto.circles.size).to eq(2)
@@ -95,7 +95,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
       end
 
       it 'does not include circles data when flag is false' do
-        dto = described_class.new(square: square_with_circles, include_circles: false)
+        dto = described_class.new(frame: frame_with_circles, include_circles: false)
 
         expect(dto.circles).to be_nil
       end
@@ -103,16 +103,16 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
 
     context 'with include_metrics flag' do
       it 'includes metrics when flag is true' do
-        # Mock the circle_metrics method on the square
-        allow(square_with_circles).to receive(:circle_metrics).and_return({ total_circles: 2, avg_diameter: 25 })
+        # Mock the circle_metrics method on the frame
+        allow(frame_with_circles).to receive(:circle_metrics).and_return({ total_circles: 2, avg_diameter: 25 })
         
-        dto = described_class.new(square: square_with_circles, include_metrics: true)
+        dto = described_class.new(frame: frame_with_circles, include_metrics: true)
 
         expect(dto.metrics).to eq({ total_circles: 2, avg_diameter: 25 })
       end
 
       it 'does not include metrics when flag is false' do
-        dto = described_class.new(square: square_with_circles, include_metrics: false)
+        dto = described_class.new(frame: frame_with_circles, include_metrics: false)
 
         expect(dto.metrics).to be_nil
       end
@@ -120,8 +120,8 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
 
     context 'data precision' do
       it 'rounds area values to 2 decimal places' do
-        # Create a square with dimensions that would produce many decimal places
-        square_with_decimals = CoreBusinessRules::Entity::Square.new(
+        # Create a frame with dimensions that would produce many decimal places
+        frame_with_decimals = CoreBusinessRules::Entity::Frame.new(
           id: 1,
           center_x: 33.333,
           center_y: 44.444,
@@ -130,7 +130,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
           circles: []
         )
 
-        dto = described_class.new(square: square_with_decimals)
+        dto = described_class.new(frame: frame_with_decimals)
 
         # Check that values are properly rounded
         expect(dto.area).to be_a(Float)
@@ -148,7 +148,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Output DTOs' do
         center_x: 30.5,
         center_y: 45.7,
         diameter: 25.6,
-        square_id: 1
+        frame_id: 1
       )
     end
 

@@ -6,13 +6,15 @@ module CoreBusinessRules
   module Adapter
     module Output
       class RestApiPresentationOutput
-        def self.format_square_response(output_dto, status: :ok)
+        def self.format_frame_response(output_dto, status: :ok)
           if output_dto.success?
-            format_success_response(output_dto, status)
+            format_frame_success_response(output_dto, status)
           else
             format_error_response(output_dto)
           end
         end
+        
+
         
         def self.format_circle_response(output_dto, status: :ok)
           if output_dto.success?
@@ -41,15 +43,17 @@ module CoreBusinessRules
         
         private
         
-        def self.format_success_response(output_dto, status)
+        def self.format_frame_success_response(output_dto, status)
           {
             json: {
               success: true,
-              data: format_square_data(output_dto)
+              data: format_frame_data(output_dto)
             },
             status: status
           }
         end
+        
+
         
         def self.format_circle_success_response(output_dto, status)
           {
@@ -61,7 +65,7 @@ module CoreBusinessRules
           }
         end
         
-        def self.format_square_data(output_dto)
+        def self.format_frame_data(output_dto)
           data = {
             id: output_dto.id,
             center_x: output_dto.center_x,
@@ -82,6 +86,8 @@ module CoreBusinessRules
           
           data
         end
+        
+
         
         def self.format_circle_data(circle_dto)
           {
@@ -122,8 +128,8 @@ module CoreBusinessRules
         def self.determine_http_status(errors)
           return :unprocessable_content if errors.any? { |e| e.respond_to?(:field) }
           return :not_found if errors.any? { |e| 
-            (e.respond_to?(:code) && (e.code&.include?("NOT_FOUND") || e.code == "SQUARE_NOT_FOUND" || e.code == "CIRCLE_NOT_FOUND")) ||
-            (e.respond_to?(:message) && (e.message&.include?("not found") || e.message&.include?("Square not found") || e.message&.include?("Circle not found")))
+            (e.respond_to?(:code) && (e.code&.include?("NOT_FOUND") || e.code == "FRAME_NOT_FOUND" || e.code == "CIRCLE_NOT_FOUND")) ||
+            (e.respond_to?(:message) && (e.message&.include?("not found") || e.message&.include?("Frame not found") || e.message&.include?("Circle not found")))
           }
           
           :unprocessable_content

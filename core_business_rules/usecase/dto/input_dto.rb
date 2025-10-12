@@ -5,7 +5,7 @@ module CoreBusinessRules
     module Dto
       # Input DTOs - Contratos de entrada para use cases
       
-      class CreateSquareInputDto
+      class CreateFrameInputDto
         attr_reader :center_x, :center_y, :width, :height, :circles
         
         def initialize(center_x:, center_y:, width:, height:, circles: [])
@@ -31,10 +31,10 @@ module CoreBusinessRules
       end
       
       class CreateCircleInputDto
-        attr_reader :square_id, :center_x, :center_y, :diameter
+        attr_reader :frame_id, :center_x, :center_y, :diameter
         
-        def initialize(square_id:, center_x:, center_y:, diameter:)
-          @square_id = square_id
+        def initialize(frame_id:, center_x:, center_y:, diameter:)
+          @frame_id = frame_id
           @center_x = center_x
           @center_y = center_y
           @diameter = diameter
@@ -45,7 +45,7 @@ module CoreBusinessRules
         private
         
         def validate!
-          raise ArgumentError, "square_id is required" if @square_id.nil?
+          raise ArgumentError, "frame_id is required" if @frame_id.nil?
           raise ArgumentError, "center_x is required" if @center_x.nil?
           raise ArgumentError, "center_y is required" if @center_y.nil?
           raise ArgumentError, "diameter is required" if @diameter.nil?
@@ -53,7 +53,7 @@ module CoreBusinessRules
         end
       end
       
-      class GetSquareInputDto
+      class GetFrameInputDto
         attr_reader :id
         
         def initialize(id:)
@@ -68,7 +68,7 @@ module CoreBusinessRules
         end
       end
       
-      class DeleteSquareInputDto
+      class DeleteFrameInputDto
         attr_reader :id
         
         def initialize(id:)
@@ -82,6 +82,8 @@ module CoreBusinessRules
           raise ArgumentError, "id is required" if @id.nil?
         end
       end
+      
+
       
       class UpdateCircleInputDto
         attr_reader :id, :center_x, :center_y, :diameter

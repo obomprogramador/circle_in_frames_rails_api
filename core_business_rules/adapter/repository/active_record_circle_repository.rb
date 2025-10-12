@@ -7,9 +7,9 @@ module CoreBusinessRules
   module Adapter
     module Repository
       class ActiveRecordCircleRepository < CircleRepositoryInterface
-        def save(circle, square_id)
+        def save(circle, frame_id)
           circle_attributes = {
-            frame_id: square_id,
+            frame_id: frame_id,
             center_x: circle.center_x,
             center_y: circle.center_y,
             diameter: circle.diameter
@@ -35,10 +35,12 @@ module CoreBusinessRules
           convert_circle_to_entity(circle_record)
         end
         
-        def find_by_square_id(square_id)
-          circle_records = Circle.where(frame_id: square_id)
+        def find_by_frame_id(frame_id)
+          circle_records = Circle.where(frame_id: frame_id)
           circle_records.map { |circle_record| convert_circle_to_entity(circle_record) }
         end
+        
+
 
         def find_all
           circle_records = Circle.all
@@ -74,9 +76,11 @@ module CoreBusinessRules
           Circle.exists?(id)
         end
         
-        def count_by_square_id(square_id)
-          Circle.where(frame_id: square_id).count
+        def count_by_frame_id(frame_id)
+          Circle.where(frame_id: frame_id).count
         end
+        
+
         
         private
         
@@ -86,7 +90,7 @@ module CoreBusinessRules
             center_x: circle_record.center_x,
             center_y: circle_record.center_y,
             diameter: circle_record.diameter,
-            square_id: circle_record.frame_id
+            frame_id: circle_record.frame_id
           )
         end
       end

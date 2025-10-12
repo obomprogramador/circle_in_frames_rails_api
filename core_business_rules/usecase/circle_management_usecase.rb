@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative '../entity/frame'
 require_relative '../entity/circle'
 require_relative 'dto/input_dto'
 require_relative 'dto/output_dto'
@@ -10,8 +11,8 @@ module CoreBusinessRules
       # Business Rule Constants
       DEFAULT_SEARCH_RADIUS = 50.0
       
-      def initialize(square_repository:, circle_repository:)
-        @square_repository = square_repository
+      def initialize(frame_repository:, circle_repository:)
+        @frame_repository = frame_repository
         @circle_repository = circle_repository
       end
       
@@ -19,9 +20,9 @@ module CoreBusinessRules
         return create_validation_error("Invalid input") unless input_dto.is_a?(Dto::CreateCircleInputDto)
         
         begin
-          # Verificar se quadrado existe
-          square = @square_repository.find_by_id(input_dto.square_id)
-          return create_error("Square not found", "SQUARE_NOT_FOUND") unless square
+          # Verificar se frame/quadrado existe
+          frame = @frame_repository.find_by_id(input_dto.frame_id)
+          return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
           
           # Criar entidade círculo
           circle = Entity::Circle.new(
@@ -31,14 +32,14 @@ module CoreBusinessRules
           )
           
           # Aplicar regras de negócio
-          validation_result = validate_circle_for_square(circle, square)
+          validation_result = validate_circle_for_frame(circle, frame)
           return validation_result unless validation_result.success?
           
-          # Adicionar círculo ao quadrado
-          square.add_circle(circle)
+          # Adicionar círculo ao frame
+          frame.add_circle(circle)
           
           # Persistir círculo
-          saved_circle = @circle_repository.save(circle, square.id)
+          saved_circle = @circle_repository.save(circle, frame.id)
           
           Dto::CircleOutputDto.new(circle: saved_circle)
           
@@ -77,13 +78,13 @@ module CoreBusinessRules
         end
       end
       
-      def list_circles_by_square(square_id)
+      def list_circles_by_frame(frame_id)
         begin
-          # Verificar se quadrado existe
-          square = @square_repository.find_by_id(square_id)
-          return create_error("Square not found", "SQUARE_NOT_FOUND") unless square
+          # Verificar se frame existe
+          frame = @frame_repository.find_by_id(frame_id)
+          return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
           
-          circles = @circle_repository.find_by_square_id(square_id)
+          circles = @circle_repository.find_by_frame_id(frame_id)
           circle_dtos = circles.map { |circle| Dto::CircleOutputDto.new(circle: circle) }
           
           {
@@ -97,6 +98,8 @@ module CoreBusinessRules
         end
       end
       
+
+      
       def update_circle(input_dto)
         return create_validation_error("Invalid input") unless input_dto.is_a?(Dto::UpdateCircleInputDto)
         
@@ -105,9 +108,9 @@ module CoreBusinessRules
           existing_circle = @circle_repository.find_by_id(input_dto.id)
           return create_error("Circle not found", "CIRCLE_NOT_FOUND") unless existing_circle
           
-          # Buscar quadrado associado
-          square = @square_repository.find_by_id(existing_circle.square_id || existing_circle.frame_id)
-          return create_error("Square not found", "SQUARE_NOT_FOUND") unless square
+          # Buscar frame associado
+          frame = @frame_repository.find_by_id(existing_circle.frame_id)
+          return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
           
           # Criar círculo temporário com novos valores
           updated_circle = Entity::Circle.new(
@@ -118,22 +121,22 @@ module CoreBusinessRules
           )
           
           # Remover círculo atual temporariamente para validação
-          square.remove_circle(existing_circle.id)
+          frame.remove_circle(existing_circle.id)
           
           # Validar nova posição
-          validation_result = validate_circle_for_square(updated_circle, square)
+          validation_result = validate_circle_for_frame(updated_circle, frame)
           
           if validation_result.success?
             # Atualizar círculo na persistência
             saved_circle = @circle_repository.update(input_dto.id, updated_circle)
             
-            # Recriar quadrado com círculo atualizado
-            square.add_circle(updated_circle)
+            # Recriar frame com círculo atualizado
+            frame.add_circle(updated_circle)
             
             Dto::CircleOutputDto.new(circle: saved_circle)
           else
             # Recolocar círculo original se validação falhar
-            square.add_circle(existing_circle)
+            frame.add_circle(existing_circle)
             validation_result
           end
           
@@ -152,11 +155,11 @@ module CoreBusinessRules
         begin
           # Buscar todos os círculos ou filtrar por frame
           if input_dto.has_frame_filter?
-            # Verificar se quadrado existe
-            square = @square_repository.find_by_id(input_dto.frame_id)
-            return create_error("Square not found", "SQUARE_NOT_FOUND") unless square
+            # Verificar se frame existe
+            frame = @frame_repository.find_by_id(input_dto.frame_id)
+            return create_error("Frame not found", "FRAME_NOT_FOUND") unless frame
             
-            circles = @circle_repository.find_by_square_id(input_dto.frame_id)
+            circles = @circle_repository.find_by_frame_id(input_dto.frame_id)
           else
             circles = @circle_repository.find_all
           end
@@ -194,17 +197,17 @@ module CoreBusinessRules
       
       private
       
-      def validate_circle_for_square(circle, square)
-        # Verificar se círculo cabe geometricamente no quadrado
-        unless circle.fits_within_square?(square)
+      def validate_circle_for_frame(circle, frame)
+        # Verificar se círculo cabe geometricamente no frame
+        unless circle.fits_within_frame?(frame)
           return create_business_rule_error(
-            "Circle must fit completely within the square boundaries",
-            "CIRCLE_OUTSIDE_SQUARE"
+            "Circle must fit completely within the frame boundaries",
+            "CIRCLE_OUTSIDE_FRAME"
           )
         end
         
         # Verificar colisões com círculos existentes
-        square.circles.each do |existing_circle|
+        frame.circles.each do |existing_circle|
           if circle.collides_with?(existing_circle)
             return create_business_rule_error(
               "Circle cannot touch or overlap with existing circles",
@@ -213,15 +216,15 @@ module CoreBusinessRules
           end
         end
         
-        # Verificar capacidade de área do quadrado
-        total_area_after = square.circles_total_area + circle.area
-        max_allowed_area = square.area * 0.90
+        # Verificar capacidade de área do frame
+        total_area_after = frame.circles_total_area + circle.area
+        max_allowed_area = frame.area * 0.90
         
         if total_area_after > max_allowed_area
-          usage_percentage = ((total_area_after / square.area) * 100).round(2)
+          usage_percentage = ((total_area_after / frame.area) * 100).round(2)
           return create_business_rule_error(
-            "Adding this circle would exceed square capacity (#{usage_percentage}% of square area). Maximum allowed: 90%",
-            "SQUARE_CAPACITY_EXCEEDED",
+            "Adding this circle would exceed frame capacity (#{usage_percentage}% of frame area). Maximum allowed: 90%",
+            "FRAME_CAPACITY_EXCEEDED",
             { usage_percentage: usage_percentage, max_allowed: 90.0 }
           )
         end
@@ -229,6 +232,8 @@ module CoreBusinessRules
         # Se chegou até aqui, circle é válido
         success_result
       end
+      
+
       
       def create_validation_error(message, field = "base")
         error = Dto::ValidationError.new(field: field, message: message)

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require_relative '../../core_business_rules/entity/circle'
-require_relative '../../core_business_rules/entity/square'
+require 'rails_helper'
 
 RSpec.describe CoreBusinessRules::Entity::Circle do
   describe 'Initialization' do
@@ -24,12 +22,11 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
         expect(circle.diameter).to eq(30.7)
       end
 
-      it 'accepts optional id and square_id' do
-        circle = described_class.new(id: 123, center_x: 10, center_y: 20, diameter: 30, square_id: 456)
+      it 'accepts optional id and frame_id' do
+        circle = described_class.new(id: 123, center_x: 10, center_y: 20, diameter: 30, frame_id: 456)
         
         expect(circle.id).to eq(123)
-        expect(circle.square_id).to eq(456)
-        expect(circle.frame_id).to eq(456) # Alias test
+        expect(circle.frame_id).to eq(456)
       end
     end
 
@@ -168,54 +165,54 @@ RSpec.describe CoreBusinessRules::Entity::Circle do
     end
   end
 
-  describe 'Square Fitting Logic' do
+  describe 'Frame Fitting Logic' do
     let(:circle) { described_class.new(center_x: 50, center_y: 50, diameter: 20) }
     
-    # Mock square object for testing
-    let(:square) do
-      double('square',
+    # Mock frame object for testing
+    let(:frame) do
+      double('frame',
         left_edge: 0, right_edge: 100,
         bottom_edge: 0, top_edge: 100
       )
     end
 
-    describe '#fits_within_square?' do
+    describe '#fits_within_frame?' do
       context 'when circle fits completely' do
         it 'returns true for circle in center' do
-          expect(circle.fits_within_square?(square)).to be true
+          expect(circle.fits_within_frame?(frame)).to be true
         end
 
         it 'returns true for circle at edge boundaries' do
           edge_circle = described_class.new(center_x: 10, center_y: 10, diameter: 20)
-          expect(edge_circle.fits_within_square?(square)).to be true
+          expect(edge_circle.fits_within_frame?(frame)).to be true
         end
       end
 
       context 'when circle does not fit' do
         it 'returns false when circle extends beyond left edge' do
           left_circle = described_class.new(center_x: 5, center_y: 50, diameter: 20)
-          expect(left_circle.fits_within_square?(square)).to be false
+          expect(left_circle.fits_within_frame?(frame)).to be false
         end
 
         it 'returns false when circle extends beyond right edge' do
           right_circle = described_class.new(center_x: 95, center_y: 50, diameter: 20)
-          expect(right_circle.fits_within_square?(square)).to be false
+          expect(right_circle.fits_within_frame?(frame)).to be false
         end
 
         it 'returns false when circle extends beyond top edge' do
           top_circle = described_class.new(center_x: 50, center_y: 95, diameter: 20)
-          expect(top_circle.fits_within_square?(square)).to be false
+          expect(top_circle.fits_within_frame?(frame)).to be false
         end
 
         it 'returns false when circle extends beyond bottom edge' do
           bottom_circle = described_class.new(center_x: 50, center_y: 5, diameter: 20)
-          expect(bottom_circle.fits_within_square?(square)).to be false
+          expect(bottom_circle.fits_within_frame?(frame)).to be false
         end
       end
 
-      it 'returns false when square does not respond to edge methods' do
-        invalid_square = double('invalid_square')
-        expect(circle.fits_within_square?(invalid_square)).to be false
+      it 'returns false when frame does not respond to edge methods' do
+        invalid_frame = double('invalid_frame')
+        expect(circle.fits_within_frame?(invalid_frame)).to be false
       end
     end
   end

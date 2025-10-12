@@ -58,7 +58,7 @@ class CleanCirclesController < ApplicationController
   def index
     # Se chamado via /frames/:frame_id/circles
     if params[:clean_frame_id].present?
-      result = business_facade.circle_management.list_circles_by_square(params[:clean_frame_id])
+      result = business_facade.circle_management.list_circles_by_frame(params[:clean_frame_id])
       
       # Verificar se result é um ErrorOutputDto
       if result.respond_to?(:success?) && !result.success?
@@ -101,7 +101,7 @@ class CleanCirclesController < ApplicationController
                 request.env['action_dispatch.request.path_parameters'][:clean_frame_id]
     
     CoreBusinessRules::Usecase::Dto::CreateCircleInputDto.new(
-      square_id: frame_id,
+      frame_id: frame_id,
       center_x: params[:center_x],
       center_y: params[:center_y],
       diameter: params[:diameter]

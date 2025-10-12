@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require_relative '../../core_business_rules/usecase/dto/input_dto'
+require 'rails_helper'
 
 RSpec.describe 'CoreBusinessRules::Usecase::Dto Input DTOs' do
-  describe CoreBusinessRules::Usecase::Dto::CreateSquareInputDto do
+  describe CoreBusinessRules::Usecase::Dto::CreateFrameInputDto do
     context 'with valid parameters' do
       it 'creates DTO successfully' do
         dto = described_class.new(
@@ -85,13 +84,13 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Input DTOs' do
     context 'with valid parameters' do
       it 'creates DTO successfully' do
         dto = described_class.new(
-          square_id: 1,
+          frame_id: 1,
           center_x: 25,
           center_y: 25,
           diameter: 20
         )
 
-        expect(dto.square_id).to eq(1)
+        expect(dto.frame_id).to eq(1)
         expect(dto.center_x).to eq(25)
         expect(dto.center_y).to eq(25)
         expect(dto.diameter).to eq(20)
@@ -99,21 +98,21 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Input DTOs' do
     end
 
     context 'with invalid parameters' do
-      it 'raises error for missing square_id' do
+      it 'raises error for missing frame_id' do
         expect {
           described_class.new(
-            square_id: nil,
+            frame_id: nil,
             center_x: 25,
             center_y: 25,
             diameter: 20
           )
-        }.to raise_error(ArgumentError, "square_id is required")
+        }.to raise_error(ArgumentError, "frame_id is required")
       end
 
       it 'raises error for zero diameter' do
         expect {
           described_class.new(
-            square_id: 1,
+            frame_id: 1,
             center_x: 25,
             center_y: 25,
             diameter: 0
@@ -123,7 +122,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Input DTOs' do
     end
   end
 
-  describe CoreBusinessRules::Usecase::Dto::GetSquareInputDto do
+  describe CoreBusinessRules::Usecase::Dto::GetFrameInputDto do
     it 'creates DTO with id' do
       dto = described_class.new(id: 123)
       expect(dto.id).to eq(123)
@@ -136,7 +135,7 @@ RSpec.describe 'CoreBusinessRules::Usecase::Dto Input DTOs' do
     end
   end
 
-  describe CoreBusinessRules::Usecase::Dto::DeleteSquareInputDto do
+  describe CoreBusinessRules::Usecase::Dto::DeleteFrameInputDto do
     it 'creates DTO with id' do
       dto = described_class.new(id: 123)
       expect(dto.id).to eq(123)

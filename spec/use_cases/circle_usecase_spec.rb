@@ -5,15 +5,15 @@ require_relative '../../core_business_rules/usecase/circle_management_usecase'
 require_relative '../../core_business_rules/usecase/dto/input_dto'
 require_relative '../../core_business_rules/usecase/dto/output_dto'
 require_relative '../../core_business_rules/entity/circle'
-require_relative '../../core_business_rules/entity/square'
+require_relative '../../core_business_rules/entity/frame'
 
 RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
-  let(:square_repository_mock) { double('SquareRepository') }
+  let(:frame_repository_mock) { double('FrameRepository') }
   let(:circle_repository_mock) { double('CircleRepository') }
-  let(:usecase) { described_class.new(square_repository: square_repository_mock, circle_repository: circle_repository_mock) }
+  let(:usecase) { described_class.new(frame_repository: frame_repository_mock, circle_repository: circle_repository_mock) }
 
-  let(:square) do
-    CoreBusinessRules::Entity::Square.new(
+  let(:frame) do
+    CoreBusinessRules::Entity::Frame.new(
       id: 1,
       center_x: 50,
       center_y: 50,
@@ -25,7 +25,7 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
   describe '#create_circle' do
     let(:dto) do
       CoreBusinessRules::Usecase::Dto::CreateCircleInputDto.new(
-        square_id: 1,
+        frame_id: 1,
         center_x: 50,
         center_y: 50,
         diameter: 20
@@ -39,10 +39,10 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
           center_x: 50,
           center_y: 50,
           diameter: 20,
-          square_id: 1
+          frame_id: 1
         )
 
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
         expect(circle_repository_mock).to receive(:save).with(kind_of(CoreBusinessRules::Entity::Circle), 1).and_return(saved_circle)
 
         result = usecase.create_circle(dto)
@@ -55,15 +55,15 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
         expect(result.diameter).to eq(20)
       end
 
-      it 'validates circle fits within square boundaries' do
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
+      it 'validates circle fits within frame boundaries' do
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
         expect(circle_repository_mock).to receive(:save).and_return(
           CoreBusinessRules::Entity::Circle.new(
             id: 123,
             center_x: 50,
             center_y: 50,
             diameter: 20,
-            square_id: 1
+            frame_id: 1
           )
         )
 
@@ -78,9 +78,9 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
           center_y: 50,
           diameter: 15
         )
-        square.add_circle(existing_circle)
+        frame.add_circle(existing_circle)
 
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
 
         result = usecase.create_circle(dto)
 
@@ -99,31 +99,31 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
         expect(result.errors).not_to be_empty
       end
 
-      it 'returns error when square does not exist' do
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(nil)
+      it 'returns error when frame does not exist' do
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(nil)
 
         result = usecase.create_circle(dto)
 
         expect(result).to be_a(CoreBusinessRules::Usecase::Dto::ErrorOutputDto)
         expect(result.success?).to be false
-        expect(result.message).to include("Square not found")
+        expect(result.message).to include("Frame not found")
       end
 
       it 'validates DTO on creation' do
         expect {
           CoreBusinessRules::Usecase::Dto::CreateCircleInputDto.new(
-            square_id: nil,
+            frame_id: nil,
             center_x: 50,
             center_y: 50,
             diameter: 20
           )
-        }.to raise_error(ArgumentError, "square_id is required")
+        }.to raise_error(ArgumentError, "frame_id is required")
       end
 
       it 'validates diameter must be positive' do
         expect {
           CoreBusinessRules::Usecase::Dto::CreateCircleInputDto.new(
-            square_id: 1,
+            frame_id: 1,
             center_x: 50,
             center_y: 50,
             diameter: 0
@@ -132,30 +132,30 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
       end
     end
 
-    context 'when circle does not fit in square' do
+    context 'when circle does not fit in frame' do
       let(:large_circle_dto) do
         CoreBusinessRules::Usecase::Dto::CreateCircleInputDto.new(
-          square_id: 1,
+          frame_id: 1,
           center_x: 50,
           center_y: 50,
-          diameter: 120  # Too large for 100x100 square
+          diameter: 120  # Too large for 100x100 frame
         )
       end
 
       it 'returns business rule error' do
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
 
         result = usecase.create_circle(large_circle_dto)
 
         expect(result).to be_a(CoreBusinessRules::Usecase::Dto::ErrorOutputDto)
         expect(result.success?).to be false
-        expect(result.message).to include("within the square boundaries")
+        expect(result.message).to include("within the frame boundaries")
       end
     end
 
     context 'when repository fails' do
       it 'propagates repository errors' do
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
         expect(circle_repository_mock).to receive(:save).and_raise(StandardError.new("Database error"))
 
         result = usecase.create_circle(dto)
@@ -230,9 +230,9 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
     end
   end
 
-  describe '#list_circles_by_square' do
-    context 'when square exists' do
-      it 'returns circles for the square' do
+  describe '#list_circles_by_frame' do
+    context 'when frame exists' do
+      it 'returns circles for the frame' do
         circles = [
           CoreBusinessRules::Entity::Circle.new(
             id: 1,
@@ -248,10 +248,10 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
           )
         ]
 
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
-        expect(circle_repository_mock).to receive(:find_by_square_id).with(1).and_return(circles)
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
+        expect(circle_repository_mock).to receive(:find_by_frame_id).with(1).and_return(circles)
 
-        result = usecase.list_circles_by_square(1)
+        result = usecase.list_circles_by_frame(1)
 
         expect(result[:success]).to be true
         expect(result[:circles].length).to eq(2)
@@ -259,11 +259,11 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
         expect(result[:circles].first).to be_a(CoreBusinessRules::Usecase::Dto::CircleOutputDto)
       end
 
-      it 'returns empty list when square has no circles' do
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
-        expect(circle_repository_mock).to receive(:find_by_square_id).with(1).and_return([])
+      it 'returns empty list when frame has no circles' do
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
+        expect(circle_repository_mock).to receive(:find_by_frame_id).with(1).and_return([])
 
-        result = usecase.list_circles_by_square(1)
+        result = usecase.list_circles_by_frame(1)
 
         expect(result[:success]).to be true
         expect(result[:circles]).to be_empty
@@ -271,11 +271,11 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
       end
     end
 
-    context 'when square does not exist' do
+    context 'when frame does not exist' do
       it 'returns error' do
-        expect(square_repository_mock).to receive(:find_by_id).with(999).and_return(nil)
+        expect(frame_repository_mock).to receive(:find_by_id).with(999).and_return(nil)
 
-        result = usecase.list_circles_by_square(999)
+        result = usecase.list_circles_by_frame(999)
         expect(result).to be_a(CoreBusinessRules::Usecase::Dto::ErrorOutputDto)
         expect(result.message).to include("not found")
       end
@@ -299,7 +299,7 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
           center_x: 50,
           center_y: 50,
           diameter: 20,
-          square_id: 1
+          frame_id: 1
         )
 
         updated_circle = CoreBusinessRules::Entity::Circle.new(
@@ -307,11 +307,11 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
           center_x: 60,
           center_y: 60,
           diameter: 25,
-          square_id: 1
+          frame_id: 1
         )
 
         expect(circle_repository_mock).to receive(:find_by_id).with(123).and_return(existing_circle)
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
         expect(circle_repository_mock).to receive(:update).with(123, kind_of(CoreBusinessRules::Entity::Circle)).and_return(updated_circle)
 
         result = usecase.update_circle(update_dto)
@@ -388,7 +388,7 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
         CoreBusinessRules::Usecase::Dto::CircleFilterInputDto.new(frame_id: 1)
       end
 
-      it 'returns circles for specific square' do
+      it 'returns circles for specific frame' do
         circles = [
           CoreBusinessRules::Entity::Circle.new(
             id: 1,
@@ -398,8 +398,8 @@ RSpec.describe CoreBusinessRules::Usecase::CircleManagementUsecase do
           )
         ]
 
-        expect(square_repository_mock).to receive(:find_by_id).with(1).and_return(square)
-        expect(circle_repository_mock).to receive(:find_by_square_id).with(1).and_return(circles)
+        expect(frame_repository_mock).to receive(:find_by_id).with(1).and_return(frame)
+        expect(circle_repository_mock).to receive(:find_by_frame_id).with(1).and_return(circles)
 
         result = usecase.list_circles_with_filters(frame_filter_dto)
 

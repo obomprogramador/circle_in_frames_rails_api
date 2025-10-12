@@ -5,43 +5,43 @@ class CleanFramesController < ApplicationController
   
   # POST /clean_frames
   def create
-    input_dto = create_square_input_dto(frame_params)
+    input_dto = create_frame_input_dto(frame_params)
     return render_validation_error("Invalid input parameters") unless input_dto
     
-    result = business_facade.square_management.create_square(input_dto)
-    resp_presentation = business_facade.rest_output_adapter.format_square_response(result, status: :created)
+    result = business_facade.frame_management.create_frame(input_dto)
+    resp_presentation = business_facade.rest_output_adapter.format_frame_response(result, status: :created)
     
     render resp_presentation
   rescue StandardError => e
-    render_internal_error("Failed to create square: #{e.message}")
+    render_internal_error("Failed to create frame: #{e.message}")
   end
 
   # GET /clean_frames/:id
   def show
-    input_dto = CoreBusinessRules::Usecase::Dto::GetSquareInputDto.new(id: params[:id])
+    input_dto = CoreBusinessRules::Usecase::Dto::GetFrameInputDto.new(id: params[:id])
     
-    result = business_facade.square_management.get_square(input_dto)
-    resp_presentation = business_facade.rest_output_adapter.format_square_response(result)
+    result = business_facade.frame_management.get_frame(input_dto)
+    resp_presentation = business_facade.rest_output_adapter.format_frame_response(result)
     
     render resp_presentation
   rescue StandardError => e
-    render_internal_error("Failed to retrieve square: #{e.message}")
+    render_internal_error("Failed to retrieve frame: #{e.message}")
   end
 
   # DELETE /clean_frames/:id
   def destroy
-    input_dto = CoreBusinessRules::Usecase::Dto::DeleteSquareInputDto.new(id: params[:id])
+    input_dto = CoreBusinessRules::Usecase::Dto::DeleteFrameInputDto.new(id: params[:id])
     
-    result = business_facade.square_management.delete_square(input_dto)
+    result = business_facade.frame_management.delete_frame(input_dto)
     
     if result.success?
       head :no_content
     else
-      resp_presentation = business_facade.rest_output_adapter.format_square_response(result)
+      resp_presentation = business_facade.rest_output_adapter.format_frame_response(result)
       render resp_presentation
     end
   rescue StandardError => e
-    render_internal_error("Failed to delete square: #{e.message}")
+    render_internal_error("Failed to delete frame: #{e.message}")
   end
 
   private
@@ -50,10 +50,10 @@ class CleanFramesController < ApplicationController
     params.require(:frame).permit(:center_x, :center_y, :width, :height, circles: [:center_x, :center_y, :diameter])
   end
 
-  def create_square_input_dto(params)
+  def create_frame_input_dto(params)
     circles_data = params[:circles] || []
     
-    CoreBusinessRules::Usecase::Dto::CreateSquareInputDto.new(
+    CoreBusinessRules::Usecase::Dto::CreateFrameInputDto.new(
       center_x: params[:center_x],
       center_y: params[:center_y],
       width: params[:width],

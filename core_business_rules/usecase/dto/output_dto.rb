@@ -5,36 +5,42 @@ module CoreBusinessRules
     module Dto
       # Output DTOs - Contratos de saída dos use cases
       
-      class SquareOutputDto
+      class FrameOutputDto
         attr_reader :id, :center_x, :center_y, :width, :height, :area, 
                     :circles_total_area, :available_area, :area_usage_percentage,
                     :has_space_for_more_circles, :circles, :metrics
         
-        def initialize(square:, include_circles: false, include_metrics: false)
-          @id = square.id
-          @center_x = square.center_x
-          @center_y = square.center_y
-          @width = square.width
-          @height = square.height
-          @area = square.area.round(2)
-          @circles_total_area = square.circles_total_area.round(2)
-          @available_area = square.available_area.round(2)
-          @area_usage_percentage = square.area_usage_percentage
-          @has_space_for_more_circles = square.has_space_for_circles?
+        def initialize(frame:, include_circles: false, include_metrics: false)
+          @id = frame.id
+          @center_x = frame.center_x
+          @center_y = frame.center_y
+          @width = frame.width
+          @height = frame.height
+          @area = frame.area.round(2)
+          @circles_total_area = frame.circles_total_area.round(2)
+          @available_area = frame.available_area.round(2)
+          @area_usage_percentage = frame.area_usage_percentage
+          @has_space_for_more_circles = frame.has_space_for_circles?
           
           if include_circles
-            @circles = square.circles.map { |circle| CircleOutputDto.new(circle: circle) }
+            @circles = frame.circles.map { |circle| CircleOutputDto.new(circle: circle) }
           end
           
           if include_metrics
-            @metrics = square.circle_metrics
+            @metrics = frame.circle_metrics
           end
+        end
+        
+        def circles_count
+          @circles ? @circles.count : 0
         end
         
         def success?
           true
         end
       end
+      
+
       
       class CircleOutputDto
         attr_reader :id, :center_x, :center_y, :diameter, :radius, :area

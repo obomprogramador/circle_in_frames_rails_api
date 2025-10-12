@@ -3,9 +3,9 @@
 module CoreBusinessRules
   module Adapter
     module Repository
-      # Interface agnóstica para persistência de quadrados
-      class SquareRepositoryInterface
-        def save(square)
+      # Interface agnóstica para persistência de frames (retângulos)
+      class FrameRepositoryInterface
+        def save(frame)
           raise NotImplementedError, "Subclasses must implement #save"
         end
         
@@ -25,18 +25,20 @@ module CoreBusinessRules
           raise NotImplementedError, "Subclasses must implement #exists?"
         end
         
-        def find_overlapping_squares(square)
-          raise NotImplementedError, "Subclasses must implement #find_overlapping_squares"
+        def find_overlapping_frames(frame)
+          raise NotImplementedError, "Subclasses must implement #find_overlapping_frames"
         end
         
-        def has_circles?(square_id)
+        def has_circles?(frame_id)
           raise NotImplementedError, "Subclasses must implement #has_circles?"
         end
       end
       
+
+      
       # Interface agnóstica para persistência de círculos
       class CircleRepositoryInterface
-        def save(circle, square_id)
+        def save(circle, frame_id)
           raise NotImplementedError, "Subclasses must implement #save"
         end
         
@@ -48,9 +50,11 @@ module CoreBusinessRules
           raise NotImplementedError, "Subclasses must implement #find_by_id"
         end
         
-        def find_by_square_id(square_id)
-          raise NotImplementedError, "Subclasses must implement #find_by_square_id"
+        def find_by_frame_id(frame_id)
+          raise NotImplementedError, "Subclasses must implement #find_by_frame_id"
         end
+        
+
         
         def find_all
           raise NotImplementedError, "Subclasses must implement #find_all"
@@ -64,9 +68,11 @@ module CoreBusinessRules
           raise NotImplementedError, "Subclasses must implement #exists?"
         end
         
-        def count_by_square_id(square_id)
-          raise NotImplementedError, "Subclasses must implement #count_by_square_id"
+        def count_by_frame_id(frame_id)
+          raise NotImplementedError, "Subclasses must implement #count_by_frame_id"
         end
+        
+
       end
     end
   end

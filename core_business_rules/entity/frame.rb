@@ -2,7 +2,7 @@
 
 module CoreBusinessRules
   module Entity
-    class Square
+    class Frame
       # Business Rule Constants
       MAX_AREA_USAGE_PERCENTAGE = 90.0
       SPACE_CHECK_THRESHOLD = 85.0
@@ -48,7 +48,7 @@ module CoreBusinessRules
       def can_fit_circle?(circle)
         return false unless circle.is_a?(Circle)
         
-        # Verifica se o círculo cabe dentro do quadrado
+        # Verifica se o círculo cabe dentro do retângulo
         fits_geometrically = circle_fits_within_bounds?(circle)
         
         # Verifica se não toca em outros círculos
@@ -62,7 +62,7 @@ module CoreBusinessRules
       
       def add_circle(circle)
         raise ArgumentError, "Circle must be a Circle entity" unless circle.is_a?(Circle)
-        raise InvalidOperationError, "Circle doesn't fit in this square" unless can_fit_circle?(circle)
+        raise InvalidOperationError, "Circle doesn't fit in this frame" unless can_fit_circle?(circle)
         
         @circles << circle
         circle
@@ -88,13 +88,13 @@ module CoreBusinessRules
         @center_y - (@height / 2)
       end
       
-      def overlaps_with?(other_square)
-        return false unless other_square.is_a?(Square)
+      def overlaps_with?(other_frame)
+        return false unless other_frame.is_a?(Frame)
         
-        !(right_edge < other_square.left_edge ||
-          other_square.right_edge < left_edge ||
-          top_edge < other_square.bottom_edge ||
-          other_square.top_edge < bottom_edge)
+        !(right_edge < other_frame.left_edge ||
+          other_frame.right_edge < left_edge ||
+          top_edge < other_frame.bottom_edge ||
+          other_frame.top_edge < bottom_edge)
       end
       
       def circle_metrics
@@ -131,7 +131,7 @@ module CoreBusinessRules
       end
       
       def ==(other)
-        return false unless other.is_a?(Square)
+        return false unless other.is_a?(Frame)
         
         id == other.id &&
           center_x == other.center_x &&
