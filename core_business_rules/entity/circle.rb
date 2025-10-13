@@ -64,18 +64,6 @@ module CoreBusinessRules
           @center_y + radius <= frame.top_edge
       end
 
-      # Manter compatibilidade
-      def fits_within_frame?(frame)
-        return false unless frame.respond_to?(:left_edge)
-
-        @center_x - radius >= frame.left_edge &&
-          @center_x + radius <= frame.right_edge &&
-          @center_y - radius >= frame.bottom_edge &&
-          @center_y + radius <= frame.top_edge
-      end
-
-
-
       def ==(other)
         return false unless other.is_a?(Circle)
 

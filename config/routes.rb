@@ -24,7 +24,7 @@ Rails.application.routes.draw do
       <html>
       <head>
         <meta charset="UTF-8">
-        <title>Squares and Circles API</title>
+        <title>Frames and Circles API</title>
         <style>
           body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
           h1 { color: #333; }
@@ -34,7 +34,7 @@ Rails.application.routes.draw do
         </style>
       </head>
       <body>
-        <h1>🎯 Squares and Circles API</h1>
+        <h1>🎯 Frames and Circles API</h1>
         <h2>Clean Architecture + Documentação Swagger Completa</h2>
   #{'      '}
         <p><strong>📚 <a href="/api-docs" class="swagger-link">Ver Documentação Swagger Interativa</a></strong></p>
@@ -42,10 +42,10 @@ Rails.application.routes.draw do
         <div class="endpoints">
           <h3>🚀 Endpoints Principais:</h3>
           <ul>
-            <li><strong>POST /clean_frames</strong> - Cria quadrado (com círculos opcionais)</li>
-            <li><strong>GET /clean_frames/:id</strong> - Detalhes do quadro com métricas completas</li>
-            <li><strong>DELETE /clean_frames/:id</strong> - Remove quadro (apenas se sem círculos)</li>
-            <li><strong>POST /clean_frames/:frame_id/circles</strong> - Adiciona círculo ao quadro</li>
+            <li><strong>POST /clean_frames</strong> - Cria frame retangular (com círculos opcionais)</li>
+            <li><strong>GET /clean_frames/:id</strong> - Detalhes do frame com métricas completas</li>
+            <li><strong>DELETE /clean_frames/:id</strong> - Remove frame (apenas se sem círculos)</li>
+            <li><strong>POST /clean_frames/:frame_id/circles</strong> - Adiciona círculo ao frame</li>
             <li><strong>PUT /clean_circles/:id</strong> - Atualiza posição do círculo</li>
             <li><strong>GET /clean_circles</strong> - Lista círculos com filtros</li>
           </ul>

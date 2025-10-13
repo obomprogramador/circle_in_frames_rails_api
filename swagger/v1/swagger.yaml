@@ -1,19 +1,19 @@
 ---
 openapi: 3.0.1
 info:
-  title: Squares and Circles API
+  title: Frames and Circles API
   version: v1
   description: |
-    Uma API Clean Architecture para gerenciamento de quadrados e círculos com regras de negócio avançadas.
-    
+    Uma API Clean Architecture para gerenciamento de frames retangulares e círculos com regras de negócio avançadas.
+
     **Características Principais:**
     - ✅ Clean Architecture implementada completamente
     - ✅ Validações geométricas rigorosas
     - ✅ Regras de negócio para colisão de círculos
-    - ✅ Limite de 90% de ocupação da área do quadrado
+    - ✅ Limite de 90% de ocupação da área do frame
     - ✅ Métricas automáticas (círculos extremos, uso de área)
     - ✅ Filtros avançados por raio geométrico
-    
+
     **Base URL:** `http://localhost:3000`
   contact:
     name: API Support
@@ -29,8 +29,8 @@ servers:
   description: Production server
 
 tags:
-- name: Squares
-  description: Operações com quadrados - Clean Architecture com regras de negócio
+- name: Frames
+  description: Operações com frames retangulares - Clean Architecture com regras de negócio
 - name: Circles
   description: Operações com círculos - Validações geométricas e regras de colisão
 - name: System
@@ -40,31 +40,31 @@ paths:
   /clean_frames:
     post:
       tags:
-      - Squares
-      summary: Criar quadrado
+      - Frames
+      summary: Criar frame retangular
       description: |
-        Cria um novo quadrado com validações de regras de negócio. Opcionalmente pode incluir círculos que serão validados quanto ao:
-        - ✅ Encaixe geométrico dentro dos limites do quadrado
-        - ✅ Não colisão com círculos existentes  
-        - ✅ Limite máximo de 90% da área do quadrado ocupada
+        Cria um novo frame retangular com validações de regras de negócio. Opcionalmente pode incluir círculos que serão validados quanto ao:
+        - ✅ Encaixe geométrico dentro dos limites do frame
+        - ✅ Não colisão com círculos existentes
+        - ✅ Limite máximo de 90% da área do frame ocupada
         - ✅ Diâmetro mínimo de círculos
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateSquareRequest'
+              $ref: '#/components/schemas/CreateFrameRequest'
             examples:
-              quadrado_simples:
-                summary: Quadrado sem círculos
+              frame_simples:
+                summary: Frame retangular sem círculos
                 value:
                   frame:
                     center_x: 100.0
                     center_y: 100.0
                     width: 200.0
                     height: 200.0
-              quadrado_com_circulos:
-                summary: Quadrado com círculos validados
+              frame_com_circulos:
+                summary: Frame retangular com círculos validados
                 value:
                   frame:
                     center_x: 300.0
@@ -80,7 +80,7 @@ paths:
                       diameter: 60.0
       responses:
         '201':
-          description: Quadrado criado com sucesso
+          description: Frame retangular criado com sucesso
           content:
             application/json:
               schema:
@@ -90,7 +90,7 @@ paths:
                     type: boolean
                     example: true
                   data:
-                    $ref: '#/components/schemas/Square'
+                    $ref: '#/components/schemas/Frame'
               example:
                 success: true
                 data:
@@ -132,22 +132,22 @@ paths:
                       message: "width must be greater than 0"
                       code: "VALIDATION_ERROR"
                 regra_negocio:
-                  summary: Círculo não cabe no quadrado
+                  summary: Círculo não cabe no frame
                   value:
                     success: false
-                    message: "Circle does not fit within square boundaries"
+                    message: "Circle does not fit within frame boundaries"
                     errors:
                     - field: "circle"
-                      message: "Circle extends beyond square boundaries"
+                      message: "Circle extends beyond frame boundaries"
                       code: "BUSINESS_RULE_VIOLATION"
 
   /clean_frames/{id}:
     get:
       tags:
-      - Squares
-      summary: Obter detalhes do quadrado
+      - Frames
+      summary: Obter detalhes do frame retangular
       description: |
-        Retorna detalhes completos do quadrado incluindo:
+        Retorna detalhes completos do frame retangular incluindo:
         - 📊 Métricas avançadas de área e uso
         - 📍 Lista completa de círculos associados
         - 🎯 Posições dos círculos extremos (mais alto, baixo, esquerda, direita)
@@ -158,11 +158,11 @@ paths:
         required: true
         schema:
           type: integer
-        description: ID do quadrado
+        description: ID do frame
         example: 1
       responses:
         '200':
-          description: Detalhes do quadrado
+          description: Detalhes do frame retangular
           content:
             application/json:
               schema:
@@ -172,7 +172,7 @@ paths:
                     type: boolean
                     example: true
                   data:
-                    $ref: '#/components/schemas/Square'
+                    $ref: '#/components/schemas/Frame'
               example:
                 success: true
                 data:
@@ -193,14 +193,14 @@ paths:
                     diameter: 30.0
                     radius: 15.0
                     area: 706.86
-                    square_id: 1
+                    frame_id: 1
                   - id: 2
                     center_x: 120.0
                     center_y: 120.0
                     diameter: 33.0
                     radius: 16.5
                     area: 863.94
-                    square_id: 1
+                    frame_id: 1
                   metrics:
                     total_circles: 2
                     topmost_circle:
@@ -224,26 +224,26 @@ paths:
                     area_usage_percentage: 3.93
                     has_space: true
         '404':
-          description: Quadrado não encontrado
+          description: Frame não encontrado
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
                 success: false
-                message: "Square not found"
+                message: "Frame not found"
                 errors:
                 - field: "id"
-                  message: "Square with ID 999 does not exist"
+                  message: "Frame with ID 999 does not exist"
                   code: "NOT_FOUND"
 
     delete:
       tags:
-      - Squares
-      summary: Remover quadrado
+      - Frames
+      summary: Remover frame retangular
       description: |
-        Remove um quadrado do sistema. **Regra de negócio importante:**
-        - ❌ Só é permitido remover quadrados que **não possuem círculos**
+        Remove um frame retangular do sistema. **Regra de negócio importante:**
+        - ❌ Só é permitido remover frames que **não possuem círculos**
         - ✅ Use `DELETE /clean_circles/{id}` para remover círculos primeiro
       parameters:
       - name: id
@@ -251,26 +251,26 @@ paths:
         required: true
         schema:
           type: integer
-        description: ID do quadrado
+        description: ID do frame
         example: 1
       responses:
         '204':
-          description: Quadrado removido com sucesso
+          description: Frame removido com sucesso
         '422':
-          description: Não é possível remover quadrado com círculos
+          description: Não é possível remover frame com círculos
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
                 success: false
-                message: "Cannot delete square that contains circles"
+                message: "Cannot delete frame that contains circles"
                 errors:
-                - field: "square"
-                  message: "Square has 2 circles associated. Remove circles first."
+                - field: "frame"
+                  message: "Frame has 2 circles associated. Remove circles first."
                   code: "BUSINESS_RULE_VIOLATION"
         '404':
-          description: Quadrado não encontrado
+          description: Frame não encontrado
           content:
             application/json:
               schema:
@@ -282,10 +282,10 @@ paths:
       - Circles
       summary: Criar círculo
       description: |
-        Adiciona um novo círculo a um quadrado existente. **Validações rigorosas aplicadas:**
-        - ✅ Círculo deve caber dentro dos limites geométricos do quadrado
+        Adiciona um novo círculo a um frame retangular existente. **Validações rigorosas aplicadas:**
+        - ✅ Círculo deve caber dentro dos limites geométricos do frame
         - ✅ Não pode colidir com círculos existentes
-        - ✅ Área total dos círculos não pode exceder 90% da área do quadrado
+        - ✅ Área total dos círculos não pode exceder 90% da área do frame
         - ✅ Diâmetro deve ser maior que zero
       requestBody:
         required: true
@@ -321,7 +321,7 @@ paths:
                   diameter: 25.0
                   radius: 12.5
                   area: 490.87
-                  square_id: 1
+                  frame_id: 1
         '422':
           description: Erro de validação ou regra de negócio
           content:
@@ -361,9 +361,9 @@ paths:
       description: |
         Lista círculos aplicando filtros opcionais. **Filtros suportados:**
         - 🎯 **Por raio geométrico:** `center_x`, `center_y`, `radius` (círculos completamente dentro do raio)
-        - 📦 **Por quadrado:** `frame_id` (todos os círculos de um quadrado específico)
+        - 📦 **Por frame:** `frame_id` (todos os círculos de um frame específico)
         - 🔗 **Combinados:** Ambos os filtros podem ser usados simultaneamente
-        
+
         **Implementa a especificação original** com validações geométricas precisas.
       parameters:
       - name: center_x
@@ -395,7 +395,7 @@ paths:
         required: false
         schema:
           type: integer
-        description: ID do quadrado para filtrar círculos
+        description: ID do frame para filtrar círculos
         example: 1
       responses:
         '200':
@@ -422,8 +422,8 @@ paths:
                       center_x: 100.0
                       center_y: 100.0
                       radius: 50.0
-                filtro_quadrado:
-                  summary: Círculos de um quadrado
+                filtro_frame:
+                  summary: Círculos de um frame
                   value:
                     success: true
                     circles:
@@ -433,14 +433,14 @@ paths:
                       diameter: 30.0
                       radius: 15.0
                       area: 706.86
-                      square_id: 1
+                      frame_id: 1
                     - id: 2
                       center_x: 120.0
                       center_y: 120.0
                       diameter: 33.0
                       radius: 16.5
                       area: 863.94
-                      square_id: 1
+                      frame_id: 1
                     count: 2
                     filters_applied:
                       frame_id: 1
@@ -494,7 +494,7 @@ paths:
                   diameter: 30.0
                   radius: 15.0
                   area: 706.86
-                  square_id: 1
+                  frame_id: 1
         '404':
           description: Círculo não encontrado
           content:
@@ -508,7 +508,7 @@ paths:
       summary: Atualizar círculo
       description: |
         Atualiza a posição e/ou tamanho de um círculo existente. **Aplica as mesmas validações de criação:**
-        - ✅ Deve caber no quadrado pai
+        - ✅ Deve caber no frame pai
         - ✅ Não pode colidir com outros círculos
         - ✅ Deve respeitar o limite de 90% da área
       parameters:
@@ -562,8 +562,8 @@ paths:
       summary: Remover círculo
       description: |
         Remove um círculo do sistema. Esta operação:
-        - ✅ Sempre libera espaço no quadrado pai
-        - ✅ Atualiza automaticamente as métricas do quadrado
+        - ✅ Sempre libera espaço no frame pai
+        - ✅ Atualiza automaticamente as métricas do frame
         - ✅ Não possui restrições (sempre permitido)
       parameters:
       - name: id
@@ -587,9 +587,9 @@ paths:
     post:
       tags:
       - Circles
-      summary: Criar círculo em quadrado específico
+      summary: Criar círculo em frame específico
       description: |
-        **Rota alternativa** para adicionar círculo diretamente a um quadrado usando rota aninhada. 
+        **Rota alternativa** para adicionar círculo diretamente a um frame usando rota aninhada.
         Comportamento idêntico ao `POST /clean_circles` com mesmo conjunto de validações.
       parameters:
       - name: frame_id
@@ -597,7 +597,7 @@ paths:
         required: true
         schema:
           type: integer
-        description: ID do quadrado
+        description: ID do frame
         example: 1
       requestBody:
         required: true
@@ -655,25 +655,25 @@ paths:
     get:
       tags:
       - Circles
-      summary: Listar círculos do quadrado
-      description: Lista todos os círculos de um quadrado específico com suas métricas calculadas.
+      summary: Listar círculos do frame
+      description: Lista todos os círculos de um frame específico com suas métricas calculadas.
       parameters:
       - name: frame_id
         in: path
         required: true
         schema:
           type: integer
-        description: ID do quadrado
+        description: ID do frame
         example: 1
       responses:
         '200':
-          description: Lista de círculos do quadrado
+          description: Lista de círculos do frame
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CircleListResponse'
         '404':
-          description: Quadrado não encontrado
+          description: Frame não encontrado
           content:
             application/json:
               schema:
@@ -708,7 +708,7 @@ paths:
 
 components:
   schemas:
-    Square:
+    Frame:
       type: object
       properties:
         id:
@@ -728,12 +728,12 @@ components:
           type: number
           format: float
           example: 200.0
-          description: Largura do quadrado
+          description: Largura do frame
         height:
           type: number
           format: float
           example: 200.0
-          description: Altura do quadrado
+          description: Altura do frame
         area:
           type: number
           format: float
@@ -764,7 +764,7 @@ components:
             $ref: '#/components/schemas/Circle'
           description: Lista de círculos associados
         metrics:
-          $ref: '#/components/schemas/SquareMetrics'
+          $ref: '#/components/schemas/FrameMetrics'
       required:
       - id
       - center_x
@@ -804,10 +804,10 @@ components:
           format: float
           example: 706.86
           description: Área calculada (π × radius²)
-        square_id:
+        frame_id:
           type: integer
           example: 1
-          description: ID do quadrado pai
+          description: ID do frame pai
       required:
       - id
       - center_x
@@ -816,14 +816,14 @@ components:
       - radius
       - area
 
-    SquareMetrics:
+    FrameMetrics:
       type: object
-      description: Métricas avançadas do quadrado com estrutura clara - evita confusão de múltiplos círculos
+      description: Métricas avançadas do frame com estrutura clara - evita confusão de múltiplos círculos
       properties:
         total_unique_circles:
           type: integer
           example: 2
-          description: Total de círculos únicos no quadrado
+          description: Total de círculos únicos no frame
         circles_in_frame:
           type: array
           items:
@@ -841,7 +841,7 @@ components:
                     example: 80.0
                   y:
                     type: number
-                    format: float  
+                    format: float
                     example: 80.0
               diameter:
                 type: number
@@ -855,7 +855,7 @@ components:
                 type: number
                 format: float
                 example: 706.86
-          description: Lista completa dos círculos únicos no quadro
+          description: Lista completa dos círculos únicos no frame
         spatial_analysis:
           type: object
           properties:
@@ -928,7 +928,7 @@ components:
           format: float
           example: 80.0
 
-    CreateSquareRequest:
+    CreateFrameRequest:
       type: object
       properties:
         frame:
@@ -958,7 +958,7 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/CreateCircleData'
-              description: Círculos opcionais para criar junto com o quadrado
+              description: Círculos opcionais para criar junto com o frame
           required:
           - center_x
           - center_y
@@ -976,7 +976,7 @@ components:
             frame_id:
               type: integer
               example: 1
-              description: ID do quadrado pai
+              description: ID do frame pai
             center_x:
               type: number
               format: float
@@ -1002,7 +1002,7 @@ components:
 
     CreateCircleData:
       type: object
-      description: Dados de círculo para criação junto com quadrado
+      description: Dados de círculo para criação junto com frame
       properties:
         center_x:
           type: number
